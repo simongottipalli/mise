@@ -1,0 +1,12 @@
+name: Add a recipe
+description: Paste a link to a recipe and it's added to the cookbook automatically.
+title: "Add recipe"
+body:
+  - type: input
+    id: link
+    attributes:
+      label: Recipe link
+      description: The address of the recipe page, starting with https://
+      placeholder: https://www.example.com/recipes/lasagna
+    validations:
+      required: true

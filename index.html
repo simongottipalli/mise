@@ -1,0 +1,33 @@
+---
+layout: default
+---
+{% assign recipes = site.recipes | sort: "added", "first" | reverse %}
+
+<section class="intro">
+  <h1>{{ site.title }}</h1>
+  <p>{{ site.description }}</p>
+  <input class="search" type="search" placeholder="Search {{ recipes.size }} recipes…" aria-label="Search recipes" autocomplete="off">
+  <div class="tag-filter" aria-label="Filter by tag"></div>
+</section>
+
+<ul class="cards">
+  {% for recipe in recipes %}
+  <li class="card" data-search="{{ recipe.title | downcase | escape }} {{ recipe.tags | join: ' ' | downcase | escape }}" data-tags="{{ recipe.tags | join: '|' | escape }}">
+    <a href="{{ recipe.url | relative_url }}">
+      {% if recipe.image %}
+      <img src="{{ recipe.image }}" alt="" loading="lazy" referrerpolicy="no-referrer">
+      {% else %}
+      <div class="placeholder" aria-hidden="true">{{ recipe.title | slice: 0 }}</div>
+      {% endif %}
+      <div class="card-text">
+        <h2>{{ recipe.title }}</h2>
+        {% if recipe.total_time %}<p>{{ recipe.total_time }}</p>{% endif %}
+      </div>
+    </a>
+  </li>
+  {% endfor %}
+</ul>
+
+<p class="empty" {% if recipes.size > 0 %}hidden{% endif %}>
+  {% if recipes.size > 0 %}No recipes match.{% else %}No recipes yet — tap “+ Add recipe” to add your first one.{% endif %}
+</p>

@@ -1,0 +1,49 @@
+# Builds the Jekyll site and publishes it to GitHub Pages.
+# Runs when you change files yourself, and is also called by "Import recipe"
+# (pushes made by a workflow don't start other workflows on their own).
+name: Publish site
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+  workflow_call:
+    outputs:
+      page_url:
+        description: Address of the published site
+        value: ${{ jobs.deploy.outputs.page_url }}
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+      - uses: actions/configure-pages@v5
+      - uses: actions/jekyll-build-pages@v1
+        with:
+          source: ./
+          destination: ./_site
+      - uses: actions/upload-pages-artifact@v4
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    outputs:
+      page_url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

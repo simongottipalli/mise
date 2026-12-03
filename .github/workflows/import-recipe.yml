@@ -1,0 +1,103 @@
+# Open an issue with a recipe link as the title (or in the body) and this
+# workflow saves it as a markdown file, publishes the site and closes the issue.
+name: Import recipe
+
+on:
+  issues:
+    types: [opened]
+
+concurrency:
+  group: import-recipe
+  cancel-in-progress: false
+
+jobs:
+  import:
+    # Only people with write access can add recipes, so strangers can't make
+    # the workflow download pages or commit to your repo.
+    if: contains(fromJSON('["OWNER", "MEMBER", "COLLABORATOR"]'), github.event.issue.author_association)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      issues: write
+    outputs:
+      path: ${{ steps.convert.outputs.path }}
+      slug: ${{ steps.convert.outputs.slug }}
+      title: ${{ steps.convert.outputs.title }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+
+      - name: Convert the recipe page to markdown
+        id: convert
+        continue-on-error: true
+        env:
+          # Passed as environment variables, never pasted into the script,
+          # so odd characters in an issue title can't run as commands.
+          ISSUE_TITLE: ${{ github.event.issue.title }}
+          ISSUE_BODY: ${{ github.event.issue.body }}
+        run: python3 scripts/import_recipe.py
+
+      - name: Commit the new recipe
+        if: steps.convert.outcome == 'success'
+        env:
+          RECIPE_PATH: ${{ steps.convert.outputs.path }}
+          RECIPE_TITLE: ${{ steps.convert.outputs.title }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "$RECIPE_PATH"
+          git commit -m "Add recipe: $RECIPE_TITLE" -m "From issue #$ISSUE_NUMBER"
+          git push
+
+      - name: Explain what went wrong
+        if: steps.convert.outcome == 'failure'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          ERROR: ${{ steps.convert.outputs.error }}
+        run: |
+          gh issue comment "$ISSUE_NUMBER" --repo "$GITHUB_REPOSITORY" --body "⚠️ I couldn't import this recipe.
+
+          ${ERROR:-Something unexpected went wrong. Check the workflow log for details.}
+
+          To add it by hand, create a new file in the \`_recipes\` folder (see the README for the format)."
+          exit 1
+
+  publish:
+    needs: import
+    if: needs.import.outputs.path != ''
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/publish-site.yml
+
+  announce:
+    needs: [import, publish]
+    if: always() && needs.import.outputs.path != ''
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
+      - name: Reply with links and close the issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          TITLE: ${{ needs.import.outputs.title }}
+          RECIPE_PATH: ${{ needs.import.outputs.path }}
+          SLUG: ${{ needs.import.outputs.slug }}
+          PAGE_URL: ${{ needs.publish.outputs.page_url }}
+          PUBLISH_RESULT: ${{ needs.publish.result }}
+          BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          EDIT_URL="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/edit/$BRANCH/$RECIPE_PATH"
+          if [ "$PUBLISH_RESULT" = "success" ] && [ -n "$PAGE_URL" ]; then
+            LIVE="🍽️ **[Open the recipe](${PAGE_URL%/}/recipes/$SLUG/)**"
+          else
+            LIVE="The recipe is saved, but the website didn't update. Check that **Settings → Pages → Source** is set to **GitHub Actions**."
+          fi
+          gh issue close "$ISSUE_NUMBER" --repo "$GITHUB_REPOSITORY" --comment "✅ Added **$TITLE**
+
+          $LIVE · ✏️ [Edit or add notes]($EDIT_URL)"

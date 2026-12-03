@@ -1,0 +1,27 @@
+<!doctype html>
+<html><head>
+<meta property="og:image" content="https://example.com/og.jpg">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[
+  {"@type":"WebSite","name":"Food Blog"},
+  {"@type":["Recipe","NewsArticle"],
+   "name":"Grandma&#39;s Lasagna &amp; Garlic Bread",
+   "description":"<p>Rich, cheesy and &quot;worth it&quot;.</p>",
+   "author":{"@type":"Person","name":"Kari Nordmann"},
+   "image":[{"@type":"ImageObject","url":"https://example.com/lasagna.jpg"}],
+   "recipeYield":["8","8 servings"],
+   "prepTime":"PT30M","cookTime":"PT1H15M","totalTime":"P0DT1H45M",
+   "recipeCategory":["Dinner"],"recipeCuisine":"Italian",
+   "keywords":"pasta, comfort food, Dinner, a very very long keyword that should be skipped",
+   "recipeIngredient":["1&nbsp;lb ground beef","2 cups ricotta","12 lasagna noodles","{{ not liquid }}"],
+   "recipeInstructions":[
+     {"@type":"HowToSection","name":"Sauce","itemListElement":[
+        {"@type":"HowToStep","text":"Brown the beef."},
+        {"@type":"HowToStep","text":"Add tomatoes &amp; simmer 20 min."}]},
+     {"@type":"HowToSection","name":"Assemble","itemListElement":[
+        {"@type":"HowToStep","text":"Layer noodles, sauce and cheese."},
+        {"@type":"HowToStep","name":"Bake","text":"Bake at 190&deg;C for 45 min."}]}
+   ]}
+]}
+</script>
+</head><body>...</body></html>

@@ -1,0 +1,418 @@
+#!/usr/bin/env python3
+"""Turn a recipe web page into a markdown file for this cookbook.
+
+Most recipe sites embed the recipe as schema.org "Recipe" data (JSON-LD)
+inside the page. This script reads that data, so it doesn't depend on any
+site's visual layout. Standard library only: no installs needed.
+
+Usage:
+    python scripts/import_recipe.py "https://example.com/some-recipe"
+    python scripts/import_recipe.py --html saved_page.html --source-url URL
+
+In GitHub Actions the URL can also come from the ISSUE_TITLE / ISSUE_BODY
+environment variables.
+"""
+
+from __future__ import annotations
+
+import argparse
+import datetime as dt
+import gzip
+import html
+import json
+import os
+import re
+import sys
+import unicodedata
+import urllib.request
+from html.parser import HTMLParser
+from pathlib import Path
+
+USER_AGENT = (
+    "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0) AppleWebKit/605.1.15 "
+    "(KHTML, like Gecko) Version/17.0 Safari/605.1.15"
+)
+URL_RE = re.compile(r"https?://[^\s<>\"')\]]+")
+MAX_TAGS = 6
+
+
+class RecipeError(Exception):
+    """Raised with a message that is safe to show to the user."""
+
+
+# --------------------------------------------------------------------------
+# Fetching and finding the recipe data
+# --------------------------------------------------------------------------
+
+def find_url(*texts: str | None) -> str:
+    for text in texts:
+        if text:
+            match = URL_RE.search(text)
+            if match:
+                return match.group(0).rstrip(".,;")
+    raise RecipeError("I couldn't find a link (starting with http) in the issue.")
+
+
+def fetch(url: str) -> str:
+    request = urllib.request.Request(
+        url,
+        headers={
+            "User-Agent": USER_AGENT,
+            "Accept": "text/html,application/xhtml+xml",
+            "Accept-Language": "en,nb;q=0.8,*;q=0.5",
+            "Accept-Encoding": "gzip",
+        },
+    )
+    try:
+        with urllib.request.urlopen(request, timeout=30) as response:
+            raw = response.read()
+            if response.headers.get("Content-Encoding") == "gzip":
+                raw = gzip.decompress(raw)
+            charset = response.headers.get_content_charset() or "utf-8"
+    except urllib.error.HTTPError as err:
+        raise RecipeError(
+            f"The website answered with error {err.code}. Some sites block "
+            "automated downloads; you can add this one by hand instead."
+        ) from err
+    except urllib.error.URLError as err:
+        raise RecipeError(f"Couldn't reach the website ({err.reason}).") from err
+    return raw.decode(charset, errors="replace")
+
+
+class _JsonLdCollector(HTMLParser):
+    def __init__(self) -> None:
+        super().__init__()
+        self.blocks: list[str] = []
+        self.meta: dict[str, str] = {}
+        self._in_jsonld = False
+        self._buffer: list[str] = []
+
+    def handle_starttag(self, tag, attrs):
+        attrs = dict(attrs)
+        if tag == "script" and (attrs.get("type") or "").lower() == "application/ld+json":
+            self._in_jsonld = True
+            self._buffer = []
+        elif tag == "meta":
+            key = attrs.get("property") or attrs.get("name")
+            if key and attrs.get("content") and key not in self.meta:
+                self.meta[key] = attrs["content"]
+
+    def handle_endtag(self, tag):
+        if tag == "script" and self._in_jsonld:
+            self.blocks.append("".join(self._buffer))
+            self._in_jsonld = False
+
+    def handle_data(self, data):
+        if self._in_jsonld:
+            self._buffer.append(data)
+
+
+def _is_recipe(node: dict) -> bool:
+    kind = node.get("@type")
+    kinds = kind if isinstance(kind, list) else [kind]
+    return any(isinstance(k, str) and k.split("/")[-1] == "Recipe" for k in kinds)
+
+
+def _walk(node):
+    """Yield every dict inside a JSON-LD structure (handles @graph and lists)."""
+    if isinstance(node, list):
+        for item in node:
+            yield from _walk(item)
+    elif isinstance(node, dict):
+        yield node
+        for value in node.values():
+            if isinstance(value, (list, dict)):
+                yield from _walk(value)
+
+
+def find_recipe(page_html: str) -> tuple[dict, dict]:
+    collector = _JsonLdCollector()
+    collector.feed(page_html)
+    for block in collector.blocks:
+        try:
+            data = json.loads(block.strip())
+        except json.JSONDecodeError:
+            # Some sites put raw newlines inside strings; try once more leniently.
+            try:
+                data = json.loads(block.strip(), strict=False)
+            except json.JSONDecodeError:
+                continue
+        for node in _walk(data):
+            if _is_recipe(node):
+                return node, collector.meta
+    raise RecipeError(
+        "This page doesn't include recipe data that I can read "
+        "(no schema.org Recipe found). You can add it by hand instead."
+    )
+
+
+# --------------------------------------------------------------------------
+# Cleaning up the fields
+# --------------------------------------------------------------------------
+
+_TAG_RE = re.compile(r"<[^>]+>")
+
+
+def clean(text) -> str:
+    if text is None:
+        return ""
+    if isinstance(text, dict):
+        text = text.get("text") or text.get("name") or ""
+    text = str(text)
+    for _ in range(2):  # some sites double-encode entities
+        text = html.unescape(text)
+    text = _TAG_RE.sub(" ", text)
+    text = text.replace(" ", " ")
+    return re.sub(r"\s+", " ", text).strip()
+
+
+def as_list(value) -> list:
+    if value is None:
+        return []
+    return value if isinstance(value, list) else [value]
+
+
+def first_image(value) -> str:
+    for item in as_list(value):
+        if isinstance(item, str) and item.strip():
+            return item.strip()
+        if isinstance(item, dict):
+            url = item.get("url") or item.get("contentUrl") or item.get("@id")
+            if isinstance(url, str) and url.startswith("http"):
+                return url
+    return ""
+
+
+def name_of(value) -> str:
+    for item in as_list(value):
+        if isinstance(item, str):
+            return clean(item)
+        if isinstance(item, dict) and item.get("name"):
+            return clean(item["name"])
+    return ""
+
+
+_DURATION_RE = re.compile(
+    r"^P(?:(?P<d>\d+(?:\.\d+)?)D)?"
+    r"(?:T(?:(?P<h>\d+(?:\.\d+)?)H)?(?:(?P<m>\d+(?:\.\d+)?)M)?(?:(?P<s>\d+(?:\.\d+)?)S)?)?$",
+    re.IGNORECASE,
+)
+
+
+def duration(value) -> str:
+    """'PT1H30M' -> '1 h 30 min'. Non-ISO text is passed through."""
+    text = clean(value)
+    if not text:
+        return ""
+    match = _DURATION_RE.match(text)
+    if not match or not any(match.groupdict().values()):
+        return text
+    parts = {k: float(v or 0) for k, v in match.groupdict().items()}
+    minutes = round(parts["d"] * 1440 + parts["h"] * 60 + parts["m"] + parts["s"] / 60)
+    if minutes <= 0:
+        return ""
+    hours, mins = divmod(minutes, 60)
+    if hours and mins:
+        return f"{hours} h {mins} min"
+    return f"{hours} h" if hours else f"{mins} min"
+
+
+def servings(value) -> str:
+    options = [clean(v) for v in as_list(value) if clean(v)]
+    if not options:
+        return ""
+    # Prefer a descriptive value ("4 portions") over a bare number ("4").
+    for option in options:
+        if not option.isdigit():
+            return option
+    return options[0]
+
+
+def instructions(value) -> list[tuple[str, list[str]]]:
+    """Return [(section title, [steps])]. Untitled steps use title ''."""
+    sections: list[tuple[str, list[str]]] = [("", [])]
+
+    def add_step(text: str) -> None:
+        if text:
+            sections[-1][1].append(text)
+
+    def visit(item) -> None:
+        if isinstance(item, str):
+            # A single block of text: split into lines/paragraphs.
+            raw = html.unescape(item)
+            raw = re.sub(r"(?i)<br\s*/?>|</p>|</li>", "\n", raw)
+            for line in raw.split("\n"):
+                line = re.sub(r"^\s*(\d+[.)]|step \d+:?)\s*", "", clean(line), flags=re.I)
+                add_step(line)
+        elif isinstance(item, list):
+            for sub in item:
+                visit(sub)
+        elif isinstance(item, dict):
+            kinds = as_list(item.get("@type"))
+            if "HowToSection" in kinds:
+                sections.append((clean(item.get("name")), []))
+                visit(item.get("itemListElement") or [])
+                sections.append(("", []))
+            elif item.get("itemListElement") and not item.get("text"):
+                visit(item["itemListElement"])
+            else:
+                add_step(clean(item.get("text") or item.get("name")))
+
+    visit(value)
+    return [(title, steps) for title, steps in sections if steps]
+
+
+def tags(recipe: dict) -> list[str]:
+    found: list[str] = []
+    for key in ("recipeCategory", "recipeCuisine", "keywords"):
+        for item in as_list(recipe.get(key)):
+            text = clean(item)
+            pieces = text.split(",") if key == "keywords" else [text]
+            for piece in pieces:
+                tag = piece.strip().lower()
+                if tag and len(tag) <= 25 and tag not in found:
+                    found.append(tag)
+    return found[:MAX_TAGS]
+
+
+def slugify(text: str) -> str:
+    text = re.sub(r"['’`]", "", text.lower())
+    for src, dst in (("æ", "ae"), ("ø", "o"), ("å", "a"), ("ß", "ss")):
+        text = text.replace(src, dst)
+    text = unicodedata.normalize("NFKD", text).encode("ascii", "ignore").decode()
+    text = re.sub(r"[^a-z0-9]+", "-", text).strip("-")
+    return text[:60].rstrip("-") or "recipe"
+
+
+# --------------------------------------------------------------------------
+# Writing markdown
+# --------------------------------------------------------------------------
+
+def yaml_value(value) -> str:
+    # JSON strings and lists are valid YAML and handle any quoting safely.
+    return json.dumps(value, ensure_ascii=False)
+
+
+def to_markdown(recipe: dict, source_url: str, meta: dict, today: dt.date) -> tuple[str, str]:
+    title = clean(recipe.get("name")) or clean(meta.get("og:title")) or "Untitled recipe"
+    front = {
+        "title": title,
+        "source": source_url,
+        "author": name_of(recipe.get("author")),
+        "image": first_image(recipe.get("image")) or meta.get("og:image", ""),
+        "servings": servings(recipe.get("recipeYield")),
+        "prep_time": duration(recipe.get("prepTime")),
+        "cook_time": duration(recipe.get("cookTime")),
+        "total_time": duration(recipe.get("totalTime")),
+        "tags": tags(recipe),
+    }
+
+    lines = ["---"]
+    for key, value in front.items():
+        if value:
+            lines.append(f"{key}: {yaml_value(value)}")
+    lines.append(f"added: {today.isoformat()}")
+    lines.append("---")
+    header = "\n".join(lines)
+
+    body: list[str] = []
+    description = clean(recipe.get("description"))
+    if description:
+        body += [description, ""]
+
+    ingredients = [clean(i) for i in as_list(recipe.get("recipeIngredient") or recipe.get("ingredients"))]
+    ingredients = [i for i in ingredients if i]
+    body.append("## Ingredients")
+    body.append("")
+    body += [f"- {i}" for i in ingredients] or ["- (none listed)"]
+    body.append("")
+
+    body.append("## Instructions")
+    body.append("")
+    sections = instructions(recipe.get("recipeInstructions"))
+    for title_, steps in sections:
+        if title_:
+            body += [f"### {title_}", ""]
+        body += [f"{n}. {step}" for n, step in enumerate(steps, 1)]
+        body.append("")
+    if not sections:
+        body += ["See the original recipe for the steps.", ""]
+
+    body += ["## Notes", "", "<!-- Add your own notes here, e.g. - Use less salt -->", ""]
+
+    text = "\n".join(body)
+    if "{{" in text or "{%" in text:
+        # Keep Jekyll from treating recipe text as template code.
+        text = "{% raw %}\n" + text.replace("{% endraw %}", "") + "{% endraw %}\n"
+    return title, f"{header}\n\n{text.rstrip()}\n"
+
+
+def unique_path(folder: Path, slug: str) -> Path:
+    path = folder / f"{slug}.md"
+    n = 2
+    while path.exists():
+        path = folder / f"{slug}-{n}.md"
+        n += 1
+    return path
+
+
+def already_imported(folder: Path, url: str) -> Path | None:
+    needle = f"source: {yaml_value(url)}"
+    for path in folder.glob("*.md"):
+        if needle in path.read_text(encoding="utf-8"):
+            return path
+    return None
+
+
+def set_output(**values: str) -> None:
+    target = os.environ.get("GITHUB_OUTPUT")
+    if target:
+        with open(target, "a", encoding="utf-8") as fh:
+            for key, value in values.items():
+                fh.write(f"{key}={value.replace(chr(10), ' ')}\n")
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("url", nargs="?", help="recipe page URL")
+    parser.add_argument("--html", help="read a saved HTML file instead of downloading")
+    parser.add_argument("--source-url", help="URL to record when using --html")
+    parser.add_argument("--out", default="_recipes", help="folder for recipe files")
+    parser.add_argument("--date", help="date to record (YYYY-MM-DD), default today")
+    args = parser.parse_args(argv)
+
+    try:
+        if args.html:
+            url = args.source_url or args.url or ""
+            page = Path(args.html).read_text(encoding="utf-8")
+        else:
+            url = find_url(args.url, os.environ.get("ISSUE_TITLE"), os.environ.get("ISSUE_BODY"))
+            page = None
+
+        out = Path(args.out)
+        out.mkdir(parents=True, exist_ok=True)
+        if url:
+            existing = already_imported(out, url)
+            if existing:
+                raise RecipeError(f"This recipe is already in the cookbook: `{existing.as_posix()}`")
+
+        if page is None:
+            page = fetch(url)
+
+        recipe, meta = find_recipe(page)
+        today = dt.date.fromisoformat(args.date) if args.date else dt.date.today()
+        title, markdown = to_markdown(recipe, url, meta, today)
+        path = unique_path(out, slugify(title))
+        path.write_text(markdown, encoding="utf-8")
+    except RecipeError as err:
+        print(f"::error::{err}", file=sys.stderr)
+        set_output(error=str(err))
+        return 1
+
+    print(f"Saved '{title}' to {path.as_posix()}")
+    set_output(path=path.as_posix(), title=title, slug=path.stem)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

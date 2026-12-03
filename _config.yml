@@ -1,0 +1,26 @@
+title: Mise
+description: Everything in its place, ready to cook.
+
+collections:
+  recipes:
+    output: true
+    permalink: /recipes/:name/
+
+defaults:
+  - scope:
+      path: ""
+      type: recipes
+    values:
+      layout: recipe
+
+markdown: kramdown
+kramdown:
+  auto_ids: true
+
+exclude:
+  - README.md
+  - scripts/
+  - tests/
+  - Gemfile
+  - Gemfile.lock
+  - vendor/

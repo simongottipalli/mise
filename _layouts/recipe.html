@@ -1,0 +1,41 @@
+---
+layout: default
+---
+<article class="recipe">
+  {% if page.image %}
+  <img class="recipe-hero" src="{{ page.image }}" alt="" loading="eager" referrerpolicy="no-referrer">
+  {% endif %}
+
+  <header class="recipe-header">
+    <h1>{{ page.title }}</h1>
+
+    <ul class="facts">
+      {% if page.total_time %}<li><span>Total</span>{{ page.total_time }}</li>{% endif %}
+      {% if page.prep_time %}<li><span>Prep</span>{{ page.prep_time }}</li>{% endif %}
+      {% if page.cook_time %}<li><span>Cook</span>{{ page.cook_time }}</li>{% endif %}
+      {% if page.servings %}<li><span>Makes</span>{{ page.servings }}</li>{% endif %}
+    </ul>
+
+    {% if page.tags and page.tags.size > 0 %}
+    <p class="tags">
+      {% for tag in page.tags %}<a class="tag" href="{{ '/' | relative_url }}?tag={{ tag | uri_escape }}">{{ tag }}</a>{% endfor %}
+    </p>
+    {% endif %}
+
+    <button class="wake-button" type="button" hidden>Keep screen on</button>
+  </header>
+
+  <div class="recipe-body">
+    {{ content }}
+  </div>
+
+  <footer class="recipe-footer">
+    {% if page.source %}
+    {% assign host = page.source | split: "//" | last | split: "/" | first | remove: "www." %}
+    <a href="{{ page.source }}" rel="noopener">Original recipe on {{ host }}{% if page.author %} by {{ page.author }}{% endif %} ↗</a>
+    {% endif %}
+    {% if site.github.repository_url %}
+    <a href="{{ site.github.repository_url }}/blob/HEAD/{{ page.path }}">Edit on GitHub</a>
+    {% endif %}
+  </footer>
+</article>
