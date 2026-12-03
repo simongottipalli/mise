@@ -7,7 +7,7 @@ servings: "2"
 prep_time: "5 min"
 cook_time: "15 min"
 total_time: "20 min"
-tags: ["dinner", "pasta", "western"]
+tags: ["main", "italian", "pasta", "chicken", "pork"]
 added: 2026-12-03
 tried: false  # change to true once you've made it and liked it
 added_by: "Simon"

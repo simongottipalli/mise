@@ -35,7 +35,7 @@ USER_AGENT = (
     "(KHTML, like Gecko) Version/17.0 Safari/605.1.15"
 )
 URL_RE = re.compile(r"https?://[^\s<>\"')\]]+")
-MAX_TAGS = 5
+MAX_TAGS = 6
 
 
 class RecipeError(Exception):
@@ -278,18 +278,93 @@ def instructions(value) -> list[tuple[str, list[str]]]:
     return [(title, steps) for title, steps in sections if steps]
 
 
+# Tags follow one pattern: course, cuisine, dish, then what's in it
+# (chicken, pork, ... or vegetarian). E.g. ["main", "italian", "pasta", "chicken", "pork"].
+COURSES = {
+    "breakfast": "breakfast", "brunch": "breakfast",
+    "main": "main", "main course": "main", "main dish": "main", "mains": "main",
+    "dinner": "main", "lunch": "main", "entree": "main",
+    "side": "side", "side dish": "side", "sides": "side",
+    "appetizer": "appetizer", "appetiser": "appetizer", "starter": "appetizer", "starters": "appetizer",
+    "snack": "snack", "snacks": "snack",
+    "dessert": "dessert", "desserts": "dessert", "sweet": "sweet", "sweets": "sweet",
+    "soup": "soup", "salad": "salad", "drink": "drink", "drinks": "drink", "beverage": "drink",
+    "baking": "baking", "bread": "bread",
+}
+CUISINES = {
+    "indian": "indian", "south indian": "indian", "north indian": "indian", "hyderabadi": "indian",
+    "maharashtrian": "indian", "punjabi": "indian", "indo chinese": "indian", "indo-chinese": "indian",
+    "italian": "italian", "chinese": "chinese", "thai": "thai", "japanese": "japanese",
+    "korean": "korean", "vietnamese": "vietnamese", "mexican": "mexican", "french": "french",
+    "greek": "greek", "spanish": "spanish", "middle eastern": "middle eastern",
+    "lebanese": "middle eastern", "turkish": "turkish", "american": "american",
+    "british": "british", "norwegian": "norwegian", "scandinavian": "scandinavian",
+}
+# Words for the dish itself, looked for in the title and keywords. Order matters: first hit wins.
+DISHES = [
+    ("biryani", "biryani"), ("poha", "poha"), ("pohe", "poha"), ("lasagna", "lasagna"),
+    ("lasagne", "lasagna"), ("pasta", "pasta"), ("spaghetti", "pasta"), ("fettuccine", "pasta"),
+    ("penne", "pasta"), ("linguine", "pasta"), ("macaroni", "pasta"), ("risotto", "risotto"),
+    ("pizza", "pizza"), ("noodles", "noodles"), ("ramen", "noodles"), ("fried rice", "rice"),
+    ("pulao", "rice"), ("curry", "curry"), ("dal", "dal"), ("daal", "dal"), ("soup", "soup"),
+    ("salad", "salad"), ("stew", "stew"), ("cake", "cake"), ("cookies", "cookies"),
+    ("halwa", "halwa"), ("bread", "bread"), ("tacos", "tacos"), ("chili", "chili"),
+]
+ITALIAN_DISHES = {"pasta", "lasagna", "risotto", "pizza"}
+# What's in it, from the ingredient list. Anything here means the recipe isn't vegetarian.
+PROTEINS = [
+    ("chicken", r"chicken"),
+    ("beef", r"beef|steak|minced meat|ground meat|veal"),
+    ("pork", r"pork|bacon|ham|pancetta|prosciutto|chorizo|salami|lard"),
+    ("lamb", r"lamb|mutton|goat"),
+    ("fish", r"fish|salmon|tuna|cod|haddock|mackerel|trout|sardines?|anchov(?:y|ies)"),
+    ("seafood", r"prawns?|shrimps?|crab|lobster|mussels|clams|squid|scallops?"),
+]
+NON_VEG = r"gelatin|turkey|duck|sausages?|meat"
+
+
+def _word(pattern: str, text: str) -> bool:
+    return re.search(rf"\b(?:{pattern})\b", text) is not None
+
+
 def tags(recipe: dict) -> list[str]:
+    def add(tag):
+        if tag and tag not in found:
+            found.append(tag)
+
     found: list[str] = []
-    for key in ("recipeCategory", "recipeCuisine", "keywords"):
-        for item in as_list(recipe.get(key)):
-            text = clean(item)
-            pieces = text.split(",") if key == "keywords" else [text]
-            for piece in pieces:
-                tag = piece.strip().lower()
-                if key == "keywords" and (len(tag.split()) > 2 or "recipe" in tag or "how to" in tag):
-                    continue  # SEO phrases like "how to make poha", not real tags
-                if tag and len(tag) <= 25 and tag not in found:
-                    found.append(tag)
+    title = clean(recipe.get("name")).lower()
+    keywords = [k.strip().lower() for item in as_list(recipe.get("keywords")) for k in clean(item).split(",")]
+    ingredients = " ".join(clean(i) for i in as_list(recipe.get("recipeIngredient") or recipe.get("ingredients"))).lower()
+
+    # 1. Course: "Dessert / Sweet" -> dessert, sweet; "Dinner" -> main.
+    for item in as_list(recipe.get("recipeCategory")):
+        for piece in re.split(r"[/,&]| and ", clean(item).lower()):
+            add(COURSES.get(piece.strip()))
+
+    # 2. Cuisine. Vague labels like "Western" are skipped; a pasta dish counts as Italian.
+    for item in as_list(recipe.get("recipeCuisine")) + keywords:
+        piece = clean(item).lower().strip()
+        add(CUISINES.get(piece) or next((c for k, c in CUISINES.items() if piece.startswith(k + " ")), None))
+
+    # 3. The kind of dish.
+    haystack = " ".join([title] + keywords)
+    dish = next((d for word, d in DISHES if _word(word, haystack)), None)
+    if dish in ITALIAN_DISHES and not any(t in CUISINES.values() for t in found):
+        add("italian")
+    add(dish)
+
+    # 4. What's in it: chicken, pork, ... or vegetarian.
+    if ingredients:
+        # Chicken stock or fish sauce rules out vegetarian, but doesn't make it a chicken or fish dish.
+        flavourings = r"\b(\w+) (?:stock|broth|bouillon|sauce|cubes?)\b"
+        mains = re.sub(flavourings, "", ingredients + " " + title)
+        meats = [name for name, pattern in PROTEINS if _word(pattern, mains)]
+        for name in meats:
+            add(name)
+        meat_flavouring = any(_word(p, " ".join(re.findall(flavourings, ingredients))) for _, p in PROTEINS)
+        if not meats and not meat_flavouring and not _word(NON_VEG, ingredients):
+            add("vegetarian")
     return found[:MAX_TAGS]
 
 
