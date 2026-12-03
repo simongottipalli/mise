@@ -26,14 +26,18 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
-        with:
-          ref: ${{ github.event.repository.default_branch }}
-      - uses: actions/configure-pages@v5
+      # This repo uses Git's SHA-256 format, which actions/checkout can't read,
+      # so clone with plain git (it detects the format by itself).
+      - name: Check out
+        env:
+          TOKEN: ${{ github.token }}
+          BRANCH: ${{ github.event.repository.default_branch }}
+        run: git clone --depth 1 --branch "$BRANCH" "https://x-access-token:${TOKEN}@${GITHUB_SERVER_URL#https://}/${GITHUB_REPOSITORY}.git" .
       - uses: actions/jekyll-build-pages@v1
         with:
           source: ./
           destination: ./_site
+      - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
 
   deploy:
