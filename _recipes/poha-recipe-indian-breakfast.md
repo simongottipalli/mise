@@ -6,7 +6,7 @@ servings: "2"
 prep_time: "10 min"
 cook_time: "15 min"
 total_time: "25 min"
-tags: ["breakfast", "indian", "indian breakfast", "poha"]
+tags: ["breakfast", "indian", "poha", "vegetarian", "snack"]
 added: 2026-12-03
 tried: false  # change to true once you've made it and liked it
 ---
