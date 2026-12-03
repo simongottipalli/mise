@@ -6,7 +6,7 @@ servings: "4"
 prep_time: "15 min"
 cook_time: "25 min"
 total_time: "40 min"
-tags: ["side dish", "indian", "bhindi fry"]
+tags: ["vegetarian", "indian", "curry"]
 added: 2026-12-03
 tried: false  # change to true once you've made it and liked it
 ---
