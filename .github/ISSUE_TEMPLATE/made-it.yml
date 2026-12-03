@@ -1,0 +1,23 @@
+name: I made this
+description: Log that you cooked a recipe (tap "I made this" on a recipe page to fill this in).
+title: "Made it"
+body:
+  - type: input
+    id: recipe
+    attributes:
+      label: Recipe
+      description: Filled in for you when you start from a recipe page.
+      placeholder: kanda-poha
+    validations:
+      required: true
+  - type: input
+    id: date
+    attributes:
+      label: When did you make it?
+      description: Leave empty for today. You can also write "yesterday" or a date like 2026-12-01.
+  - type: checkboxes
+    id: verdict
+    attributes:
+      label: Verdict
+      options:
+        - label: Tried & approved, give it the green seal
