@@ -6,7 +6,7 @@ servings: "4 to 6"
 prep_time: "2 min"
 cook_time: "13 min"
 total_time: "15 min"
-tags: ["dessert / sweet", "indian", "sheera", "suji halwa"]
+tags: ["dessert", "sweet", "indian", "vegetarian"]
 added: 2026-12-03
 tried: false  # change to true once you've made it and liked it
 ---
