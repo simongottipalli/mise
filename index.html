@@ -12,13 +12,14 @@ layout: default
 
 <ul class="cards">
   {% for recipe in recipes %}
-  <li class="card" data-search="{{ recipe.title | downcase | escape }} {{ recipe.tags | join: ' ' | downcase | escape }}" data-tags="{{ recipe.tags | join: '|' | escape }}">
+  <li class="card" data-search="{{ recipe.title | downcase | escape }} {{ recipe.tags | join: ' ' | downcase | escape }}" data-tags="{{ recipe.tags | join: '|' | escape }}"{% if recipe.tried %} data-tried{% endif %}>
     <a href="{{ recipe.url | relative_url }}">
       {% if recipe.image %}
       <img src="{{ recipe.image }}" alt="" loading="lazy" referrerpolicy="no-referrer">
       {% else %}
       <div class="placeholder" aria-hidden="true">{{ recipe.title | slice: 0 }}</div>
       {% endif %}
+      {% if recipe.tried %}<span class="card-seal" title="Tried &amp; approved">{% include verified-icon.html %}</span>{% endif %}
       <div class="card-text">
         <h2>{{ recipe.title }}</h2>
         {% if recipe.total_time %}<p>{{ recipe.total_time }}</p>{% endif %}

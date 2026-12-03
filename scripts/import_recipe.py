@@ -33,7 +33,7 @@ USER_AGENT = (
     "(KHTML, like Gecko) Version/17.0 Safari/605.1.15"
 )
 URL_RE = re.compile(r"https?://[^\s<>\"')\]]+")
-MAX_TAGS = 6
+MAX_TAGS = 5
 
 
 class RecipeError(Exception):
@@ -166,6 +166,20 @@ def clean(text) -> str:
     return re.sub(r"\s+", " ", text).strip()
 
 
+def tidy_brackets(text: str) -> str:
+    """'1 cup poha ((beaten rice )(thick))' -> '1 cup poha (beaten rice, thick)'."""
+    previous = None
+    while previous != text:
+        previous = text
+        text = re.sub(r"\(\s*\(", "(", text)
+        text = re.sub(r"\)\s*\)", ")", text)
+    text = re.sub(r"\(\s+", "(", text)
+    text = re.sub(r"\s+\)", ")", text)
+    text = re.sub(r"\)\s*\(", ", ", text)
+    text = re.sub(r"\s*\(\)", "", text)
+    return text.strip()
+
+
 def as_list(value) -> list:
     if value is None:
         return []
@@ -270,6 +284,8 @@ def tags(recipe: dict) -> list[str]:
             pieces = text.split(",") if key == "keywords" else [text]
             for piece in pieces:
                 tag = piece.strip().lower()
+                if key == "keywords" and (len(tag.split()) > 2 or "recipe" in tag or "how to" in tag):
+                    continue  # SEO phrases like "how to make poha", not real tags
                 if tag and len(tag) <= 25 and tag not in found:
                     found.append(tag)
     return found[:MAX_TAGS]
@@ -295,6 +311,10 @@ def yaml_value(value) -> str:
 
 def to_markdown(recipe: dict, source_url: str, meta: dict, today: dt.date) -> tuple[str, str]:
     title = clean(recipe.get("name")) or clean(meta.get("og:title")) or "Untitled recipe"
+    # "Poha Recipe (Indian Breakfast)" -> "Poha (Indian Breakfast)"
+    shorter = re.sub(r"\s+recipe\b", "", title, flags=re.IGNORECASE).strip()
+    if shorter and shorter != title and len(shorter.split()) >= 1:
+        title = shorter
     front = {
         "title": title,
         "source": source_url,
@@ -312,6 +332,7 @@ def to_markdown(recipe: dict, source_url: str, meta: dict, today: dt.date) -> tu
         if value:
             lines.append(f"{key}: {yaml_value(value)}")
     lines.append(f"added: {today.isoformat()}")
+    lines.append("tried: false  # change to true once you've made it and liked it")
     lines.append("---")
     header = "\n".join(lines)
 
@@ -320,7 +341,7 @@ def to_markdown(recipe: dict, source_url: str, meta: dict, today: dt.date) -> tu
     if description:
         body += [description, ""]
 
-    ingredients = [clean(i) for i in as_list(recipe.get("recipeIngredient") or recipe.get("ingredients"))]
+    ingredients = [tidy_brackets(clean(i)) for i in as_list(recipe.get("recipeIngredient") or recipe.get("ingredients"))]
     ingredients = [i for i in ingredients if i]
     body.append("## Ingredients")
     body.append("")

@@ -13,7 +13,9 @@
     var cards = Array.prototype.slice.call(document.querySelectorAll(".card"));
     var tagBar = document.querySelector(".tag-filter");
     var empty = document.querySelector(".empty");
-    var activeTag = new URLSearchParams(location.search).get("tag");
+    var params = new URLSearchParams(location.search);
+    var activeTag = params.get("tag");
+    var onlyTried = params.get("tried") === "1";
 
     var counts = {};
     cards.forEach(function (card) {
@@ -23,6 +25,28 @@
     });
     var tags = Object.keys(counts).sort(function (a, b) { return counts[b] - counts[a] || a.localeCompare(b); });
 
+    function updateUrl() {
+      var url = new URL(location.href);
+      if (activeTag) url.searchParams.set("tag", activeTag); else url.searchParams.delete("tag");
+      if (onlyTried) url.searchParams.set("tried", "1"); else url.searchParams.delete("tried");
+      history.replaceState(null, "", url);
+    }
+
+    if (cards.some(function (card) { return card.hasAttribute("data-tried"); })) {
+      var triedButton = document.createElement("button");
+      triedButton.type = "button";
+      triedButton.className = "tried-filter";
+      triedButton.textContent = "✓ Tried";
+      triedButton.setAttribute("aria-pressed", String(onlyTried));
+      triedButton.addEventListener("click", function () {
+        onlyTried = !onlyTried;
+        triedButton.setAttribute("aria-pressed", String(onlyTried));
+        updateUrl();
+        filter();
+      });
+      tagBar.appendChild(triedButton);
+    }
+
     tags.forEach(function (tag) {
       var button = document.createElement("button");
       button.type = "button";
@@ -30,17 +54,15 @@
       button.setAttribute("aria-pressed", String(tag === activeTag));
       button.addEventListener("click", function () {
         activeTag = activeTag === tag ? null : tag;
-        Array.prototype.forEach.call(tagBar.children, function (b) {
+        Array.prototype.forEach.call(tagBar.querySelectorAll("button:not(.tried-filter)"), function (b) {
           b.setAttribute("aria-pressed", String(b.textContent === activeTag));
         });
-        var url = new URL(location.href);
-        if (activeTag) url.searchParams.set("tag", activeTag); else url.searchParams.delete("tag");
-        history.replaceState(null, "", url);
+        updateUrl();
         filter();
       });
       tagBar.appendChild(button);
     });
-    if (!tags.length) tagBar.hidden = true;
+    if (!tagBar.children.length) tagBar.hidden = true;
 
     function filter() {
       var words = search.value.toLowerCase().split(/\s+/).filter(Boolean);
@@ -49,7 +71,8 @@
         var text = card.dataset.search || "";
         var cardTags = (card.dataset.tags || "").split("|");
         var match = words.every(function (w) { return text.indexOf(w) !== -1; }) &&
-                    (!activeTag || cardTags.indexOf(activeTag) !== -1);
+                    (!activeTag || cardTags.indexOf(activeTag) !== -1) &&
+                    (!onlyTried || card.hasAttribute("data-tried"));
         card.hidden = !match;
         if (match) shown++;
       });

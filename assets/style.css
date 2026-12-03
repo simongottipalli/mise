@@ -9,6 +9,8 @@
   --accent-soft: #f6e4da;
   --done: #b5aca3;
   --on-accent: #ffffff;
+  --verified: #2f7d4f;
+  --verified-soft: #e3f1e8;
   --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
   --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --radius: 14px;
@@ -26,6 +28,8 @@
     --accent-soft: #3d2a21;
     --done: #6b625a;
     --on-accent: #1c1917;
+    --verified: #6cc28f;
+    --verified-soft: #1f3327;
   }
 }
 
@@ -156,6 +160,19 @@ main { max-width: 760px; margin: 0 auto; padding: 0 20px 64px; }
   color: var(--accent);
 }
 
+.card a { position: relative; }
+.card-seal {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 34px;
+  height: 34px;
+  padding: 4px;
+  border-radius: 50%;
+  background: var(--surface);
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.2);
+}
+
 .card-text { padding: 10px 12px 12px; }
 .card h2 { font-size: 17px; margin: 0; }
 .card p { margin: 2px 0 0; font-size: 14px; color: var(--muted); }
@@ -175,7 +192,30 @@ main { max-width: 760px; margin: 0 auto; padding: 0 20px 64px; }
   .recipe-hero { width: 100%; margin: 0; border-radius: var(--radius); }
 }
 
-.recipe-header h1 { font-size: 32px; margin: 20px 0 12px; }
+.recipe-header h1 { font-size: 32px; margin: 20px 0 10px; }
+
+/* "Tried & approved" seal */
+.seal { display: block; width: 100%; height: 100%; }
+.seal-shape { fill: var(--verified); }
+.seal-check { fill: none; stroke: var(--surface); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+
+.verified, .not-tried { margin: 0 0 14px; font-size: 15px; }
+.verified {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px 5px 6px;
+  border-radius: 999px;
+  background: var(--verified-soft);
+  color: var(--verified);
+  font-weight: 600;
+}
+.verified .seal { width: 22px; height: 22px; }
+.not-tried a { color: var(--muted); }
+.tag-filter button.tried-filter[aria-pressed="true"] {
+  background: var(--verified);
+  border-color: var(--verified);
+}
 
 .facts {
   list-style: none;

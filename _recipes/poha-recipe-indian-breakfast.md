@@ -1,34 +1,35 @@
 ---
-title: "Poha Recipe (Indian Breakfast)"
+title: "Poha (Indian Breakfast)"
 source: "https://www.indianhealthyrecipes.com/poha-recipe-kanda-batata-poha/"
 image: "https://www.indianhealthyrecipes.com/wp-content/uploads/2020/01/poha.jpg"
 servings: "2"
 prep_time: "10 min"
 cook_time: "15 min"
 total_time: "25 min"
-tags: ["breakfast", "indian", "how to make poha", "indian breakfast", "poha", "poha recipe"]
+tags: ["breakfast", "indian", "indian breakfast", "poha"]
 added: 2026-12-03
+tried: false  # change to true once you've made it and liked it
 ---
 
 Poha is a simple Indian breakfast & snack made with flattened rice, peanuts & spices. This recipe will help you to make perfect poha within minutes. I have shared 2 ways to make - kanda poha and dadpe pohe.
 
 ## Ingredients
 
-- 1 ½ cups poha ((beaten rice flakes )(thick to medium flakes))
+- 1 ½ cups poha (beaten rice flakes, thick to medium flakes)
 - 1 medium onion (finely chopped)
 - 2 to 3 green chilies (slit or chopped)
 - 1 sprig curry leaves
-- 1 medium potato ((optional) cubed to ½ inch (or ½ cup mix veggies))
+- 1 medium potato (optional) cubed to ½ inch (or ½ cup mix veggies)
 - 1½ tablespoons oil
 - 3 to 4 tablespoons peanuts (or cashews)
 - ¾ teaspoon mustard seeds
-- ¾ teaspoon cumin seeds ((jeera))
-- 1 pinch hing ((asafoetida))
-- ¼ teaspoon turmeric ((add more if needed for color))
-- ⅓ teaspoon salt ((adjust to taste))
-- ½ to 1 teaspoon sugar ((optional))
+- ¾ teaspoon cumin seeds (jeera)
+- 1 pinch hing (asafoetida)
+- ¼ teaspoon turmeric (add more if needed for color)
+- ⅓ teaspoon salt (adjust to taste)
+- ½ to 1 teaspoon sugar (optional)
 - Lemon juice as needed
-- 2 tablespoons coriander leaves ( chopped)
+- 2 tablespoons coriander leaves (chopped)
 
 ## Instructions
 

@@ -32,9 +32,11 @@ class ConverterTests(unittest.TestCase):
         self.assertIn("2. Bake at 190°C for 45 min.", md)
         self.assertIn("{% raw %}", md)  # protects the {{ }} ingredient
         self.assertNotIn("a very very long keyword", md)
+        self.assertIn("tried: false", md)
 
     def test_single_string_instructions(self):
         md = convert("string_instructions.html")
+        self.assertIn('title: "Skillingsboller (Norske kanelboller)"', md)
         self.assertIn("1. Varm melken.\n2. Bland alt sammen.\n3. Stek i 10 min.", md)
         self.assertIn('total_time: "2 h 30 min"', md)
         self.assertIn('servings: "16"', md)
@@ -49,6 +51,11 @@ class ConverterTests(unittest.TestCase):
         self.assertEqual(ir.duration("PT0S"), "")
         self.assertEqual(ir.duration("about an hour"), "about an hour")
         self.assertEqual(ir.slugify("Grøt med æbler & Kanel"), "grot-med-aebler-kanel")
+        self.assertEqual(ir.tidy_brackets("1 ½ cups poha ((beaten rice flakes )(thick to medium flakes))"),
+                         "1 ½ cups poha (beaten rice flakes, thick to medium flakes)")
+        self.assertEqual(ir.tidy_brackets("2 tbsp coriander ( chopped)"), "2 tbsp coriander (chopped)")
+        self.assertEqual(ir.tags({"recipeCategory": "Breakfast", "keywords": "poha, how to make poha, poha recipe, indian breakfast"}),
+                         ["breakfast", "poha", "indian breakfast"])
         self.assertEqual(ir.find_url("Add https://x.no/oppskrift/1. please"), "https://x.no/oppskrift/1")
 
 

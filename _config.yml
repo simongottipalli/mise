@@ -1,5 +1,6 @@
 title: Mise
 description: Everything in its place, ready to cook.
+branch: main  # used for "Edit on GitHub" links
 
 collections:
   recipes:

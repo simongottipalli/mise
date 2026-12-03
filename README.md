@@ -35,6 +35,7 @@ total_time: "30 min"
 tags: ["breakfast", "family"]
 image: "https://link-to-a-photo.jpg"
 added: 2026-12-03
+tried: true
 ---
 
 ## Ingredients
@@ -59,6 +60,15 @@ Only `title` is required. Leave out any line you don't need.
 Every recipe page has an **Edit on GitHub** link. Tap the pencil icon on GitHub
 to change anything, like adding your own tips under **Notes**. The site updates
 a minute after you save.
+
+## Marking a recipe as tried ✓
+
+Once you've cooked a recipe and you're happy with it, give it the
+**Tried & approved** seal: on the recipe page tap **Not tried yet · mark as tried**,
+change `tried: false` to `tried: true`, and tap **Commit changes**.
+
+Tried recipes get a green seal on the home page and the recipe page, and the
+**✓ Tried** button on the home page shows only those.
 
 ## Cooking from your phone
 

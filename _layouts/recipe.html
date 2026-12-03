@@ -9,6 +9,13 @@ layout: default
   <header class="recipe-header">
     <h1>{{ page.title }}</h1>
 
+    {% capture edit_url %}{{ site.github.repository_url }}/edit/{{ site.branch | default: "main" }}/{{ page.path }}{% endcapture %}
+    {% if page.tried %}
+    <p class="verified">{% include verified-icon.html %} Tried &amp; approved</p>
+    {% elsif site.github.repository_url %}
+    <p class="not-tried"><a href="{{ edit_url }}">Not tried yet · mark as tried</a></p>
+    {% endif %}
+
     <ul class="facts">
       {% if page.total_time %}<li><span>Total</span>{{ page.total_time }}</li>{% endif %}
       {% if page.prep_time %}<li><span>Prep</span>{{ page.prep_time }}</li>{% endif %}
@@ -35,7 +42,7 @@ layout: default
     <a href="{{ page.source }}" rel="noopener">Original recipe on {{ host }}{% if page.author %} by {{ page.author }}{% endif %} ↗</a>
     {% endif %}
     {% if site.github.repository_url %}
-    <a href="{{ site.github.repository_url }}/blob/HEAD/{{ page.path }}">Edit on GitHub</a>
+    <a href="{{ edit_url }}">Edit on GitHub</a>
     {% endif %}
   </footer>
 </article>
