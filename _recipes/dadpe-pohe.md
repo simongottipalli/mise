@@ -1,7 +1,7 @@
 ---
 title: "Dadpe Pohe"
 source: "https://www.indianhealthyrecipes.com/poha-recipe-kanda-batata-poha/"
-image: "/assets/images/recipes/dadpe-pohe.jpg"
+image: "/assets/images/recipes/poha.jpg"
 tags: ["breakfast", "indian", "poha", "vegetarian", "snack"]
 added: 2026-12-03
 tried: false  # change to true once you've made it and liked it
