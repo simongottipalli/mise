@@ -1,5 +1,6 @@
-# "+ Add a dish" on the wishlist page opens an issue titled "Wish …". This
-# workflow saves the dish to _wishlist/, publishes the site and closes the issue.
+# "+ Add a dish" on the wishlist page opens an issue titled "Wish …" ("Remove
+# wish …" to take one off). This workflow updates _wishlist/, publishes the
+# site and closes the issue.
 name: Add to wishlist
 
 on:
@@ -14,7 +15,7 @@ jobs:
   log:
     if: >-
       contains(fromJSON('["OWNER", "MEMBER", "COLLABORATOR"]'), github.event.issue.author_association)
-      && startsWith(github.event.issue.title, 'Wish')
+      && (startsWith(github.event.issue.title, 'Wish') || startsWith(github.event.issue.title, 'Remove wish'))
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -22,6 +23,7 @@ jobs:
     outputs:
       path: ${{ steps.log.outputs.path }}
       dish: ${{ steps.log.outputs.dish }}
+      message: ${{ steps.log.outputs.message }}
     steps:
       # Plain git clone: actions/checkout can't read this SHA-256 repo.
       - name: Check out
@@ -34,6 +36,7 @@ jobs:
         id: log
         continue-on-error: true
         env:
+          ISSUE_TITLE: ${{ github.event.issue.title }}
           ISSUE_BODY: ${{ github.event.issue.body }}
         run: python3 scripts/wishlist.py
 
@@ -46,7 +49,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add "$WISH_PATH"
+          git add -A _wishlist
           git commit -m "Wishlist: $DISH" -m "From issue #$ISSUE_NUMBER"
           for attempt in 1 2 3 4 5; do
             git pull --rebase --quiet && git push && break
@@ -60,7 +63,7 @@ jobs:
           ISSUE_NUMBER: ${{ github.event.issue.number }}
           ERROR: ${{ steps.log.outputs.error }}
         run: |
-          gh issue comment "$ISSUE_NUMBER" --repo "$GITHUB_REPOSITORY" --body "⚠️ I couldn't add this to the wishlist.
+          gh issue comment "$ISSUE_NUMBER" --repo "$GITHUB_REPOSITORY" --body "⚠️ I couldn't update the wishlist.
 
           ${ERROR:-Something unexpected went wrong. Check the workflow log for details.}"
           exit 1
@@ -85,7 +88,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           ISSUE_NUMBER: ${{ github.event.issue.number }}
-          DISH: ${{ needs.log.outputs.dish }}
+          MESSAGE: ${{ needs.log.outputs.message }}
           PAGE_URL: ${{ needs.publish.outputs.page_url || format('https://{0}.github.io/{1}/', github.repository_owner, github.event.repository.name) }}
         run: |
-          gh issue close "$ISSUE_NUMBER" --repo "$GITHUB_REPOSITORY" --comment "⭐ Added **$DISH** to your wishlist. [Open the wishlist](${PAGE_URL%/}/wishlist/)"
+          gh issue close "$ISSUE_NUMBER" --repo "$GITHUB_REPOSITORY" --comment "$MESSAGE [Open the wishlist](${PAGE_URL%/}/wishlist/)"

@@ -19,7 +19,7 @@
     <nav class="site-nav">
       <a class="nav-link{% if page.url == '/wishlist/' %} active{% endif %}" href="{{ '/wishlist/' | relative_url }}">Wishlist{% if site.wishlist.size > 0 %} <span class="count">{{ site.wishlist.size }}</span>{% endif %}</a>
       {% if site.github.repository_url %}
-      <a class="add-button" href="{{ site.github.repository_url }}/issues/new?template=add-recipe.yml">+ Add recipe</a>
+      <a class="add-button" data-family="add" href="{{ site.github.repository_url }}/issues/new?template=add-recipe.yml">+ Add recipe</a>
       {% endif %}
     </nav>
   </header>
@@ -29,5 +29,9 @@
   </main>
 
   <script src="{{ '/assets/app.js' | relative_url }}"></script>
+  {% if site.family_api and site.family_api != "" %}
+  <script>window.MISE_API = {{ site.family_api | jsonify }};</script>
+  <script src="{{ '/assets/family.js' | relative_url }}"></script>
+  {% endif %}
 </body>
 </html>

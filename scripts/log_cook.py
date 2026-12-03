@@ -21,7 +21,7 @@ import sys
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-from recipe_files import form_fields, get_field, set_field
+from recipe_files import form_fields, get_field, set_field, split_front, yaml_value
 
 RECIPES = Path("_recipes")
 TIMEZONE = ZoneInfo(os.environ.get("COOKBOOK_TZ", "Europe/Oslo"))
@@ -41,6 +41,13 @@ def find_recipe(name: str) -> Path:
         if (get_field(candidate.read_text(encoding="utf-8"), "title") or "").lower() == name.lower():
             return candidate
     raise LogError(f"I couldn't find a recipe called `{name}`.")
+
+
+def _drop(text: str, key: str) -> str:
+    """Remove a front matter line (e.g. an old 'last_made_by' when you log it yourself)."""
+    front, rest = split_front(text)
+    front = re.sub(rf"^{re.escape(key)}:.*\n?", "", front + "\n", flags=re.MULTILINE).rstrip("\n")
+    return f"---\n{front}\n---\n{rest}"
 
 
 def parse_date(text: str, today: dt.date) -> dt.date:
@@ -71,8 +78,10 @@ def log(body: str, today: dt.date) -> tuple[Path, str, str]:
     text = path.read_text(encoding="utf-8")
     previous = get_field(text, "last_made")
     previous = dt.date.fromisoformat(str(previous)) if previous else None
-    if previous is None or when > previous:
+    who = " ".join(fields.get("added by", "").split())[:40]
+    if previous is None or when >= previous:
         text = set_field(text, "last_made", when.isoformat())
+        text = set_field(text, "last_made_by", yaml_value(who)) if who else _drop(text, "last_made_by")
     count = get_field(text, "times_made")
     count = int(count) + 1 if str(count or "").isdigit() else 1
     text = set_field(text, "times_made", str(count))
@@ -82,7 +91,8 @@ def log(body: str, today: dt.date) -> tuple[Path, str, str]:
 
     title = get_field(text, "title") or path.stem
     times = "first time" if count == 1 else f"{count} times so far"
-    summary = f"Logged **{title}** as made on {when.strftime('%-d %b %Y')} ({times})."
+    by = f" by {who}" if who else ""
+    summary = f"Logged **{title}** as made{by} on {when.strftime('%-d %b %Y')} ({times})."
     if approved:
         summary += " It now has the ✓ Tried & approved seal."
     return path, title, summary

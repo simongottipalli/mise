@@ -90,6 +90,39 @@ The **Wishlist** page holds dishes you want to try but don't have a recipe for y
 
 Each dish is a small file in the `_wishlist` folder, so you can also add or edit them there.
 
+## Family access (no GitHub account needed) 👨‍👩‍👧
+
+With the family service running, the site's buttons open its own forms
+instead of GitHub. Family members enter their name and the family password
+once per phone. Recipes, cooks and wishes then show who added them.
+
+The service lives in `family-api/` and runs on Sliplane. It checks the
+password and opens the same GitHub issues you would, using a GitHub key that
+can **only** open issues on this repo. If the password ever leaks, change it in
+Sliplane: everyone is signed out and needs the new one.
+
+**Setup**
+
+1. **GitHub key:** on GitHub go to Settings → Developer settings → Personal access
+   tokens → Fine-grained tokens → Generate new token. Repository access: *Only
+   select repositories* → `mise`. Permissions: **Issues → Read and write**
+   (nothing else). Copy the token.
+2. **Sliplane:** deploy a new service from this GitHub repo, branch `main`, with
+   - Dockerfile path `/family-api/Dockerfile` and Docker context `/family-api`
+   - public HTTP, port `8080`, health check path `/health`
+   - environment variables:
+     - `GITHUB_TOKEN`: the token from step 1
+     - `GITHUB_REPO`: `simongottipalli/mise`
+     - `FAMILY_PASSWORD`: a password for the family
+     - `ALLOWED_ORIGIN`: `https://simongottipalli.github.io`
+3. In the service settings, turn off **Automatically deploy new commits**, so a
+   new recipe doesn't rebuild the service. Redeploy by hand if `family-api/` changes.
+4. Put the service's address in `_config.yml` as `family_api:` (for example
+   `family_api: "https://mise-family.sliplane.app"`).
+
+Without `family_api`, the buttons use GitHub's forms as before. Signed-in family
+members can always pick **Use GitHub instead**.
+
 ## Photos
 
 Photos are saved in the repo (`assets/images/recipes/`), shrunk to 1200 pixels
@@ -128,7 +161,8 @@ The issue gets a comment explaining why and stays open. Common reasons:
 | `.github/workflows/publish-site.yml` | Saves photos, builds the website with Jekyll and publishes it |
 | `_recipes/` | Your recipes |
 | `_wishlist/` | Dishes on your wishlist |
-| `_layouts/`, `assets/`, `index.html` | The website's design |
+| `_layouts/`, `assets/`, `index.html`, `wishlist.html` | The website's design (`assets/family.js` has the family forms) |
+| `family-api/` | The family service for Sliplane |
 
 Test the importer locally with `python3 scripts/import_recipe.py <url>`, or
 run the tests with `python3 -m unittest discover tests`.

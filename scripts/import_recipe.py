@@ -422,6 +422,11 @@ def main(argv: list[str] | None = None) -> int:
         today = dt.date.fromisoformat(args.date) if args.date else dt.date.today()
         title, markdown = to_markdown(recipe, url, meta, today)
         path = unique_path(out, slugify(title))
+        from recipe_files import form_fields
+
+        added_by = " ".join(form_fields(os.environ.get("ISSUE_BODY", "")).get("added by", "").split())[:40]
+        if added_by:
+            markdown = set_field(markdown, "added_by", yaml_value(added_by))
         image = get_field(markdown, "image")
         if image and not args.no_images:
             local = save_image(image, path.stem, referer=url or None)

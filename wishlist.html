@@ -9,7 +9,7 @@ permalink: /wishlist/
   <h1>Wishlist</h1>
   <p>Dishes to try, still waiting for a recipe.</p>
   {% if site.github.repository_url %}
-  <a class="wish-add" href="{{ site.github.repository_url }}/issues/new?template=wish.yml">+ Add a dish</a>
+  <a class="wish-add" data-family="wish" href="{{ site.github.repository_url }}/issues/new?template=wish.yml">+ Add a dish</a>
   {% endif %}
 </section>
 
@@ -22,7 +22,7 @@ permalink: /wishlist/
   <li class="wish">
     <div class="wish-head">
       <h2>{{ wish.dish }}</h2>
-      {% if wish.added %}<span class="wish-date">added {{ wish.added | date: "%-d %b %Y" }}</span>{% endif %}
+      {% if wish.added %}<span class="wish-date">added {{ wish.added | date: "%-d %b %Y" }}{% if wish.added_by %} by {{ wish.added_by }}{% endif %}</span>{% endif %}
     </div>
     {% assign note = wish.content | strip %}
     {% if note != "" %}<div class="wish-note">{{ wish.content | markdownify }}</div>{% endif %}
@@ -30,8 +30,8 @@ permalink: /wishlist/
     <div class="wish-actions">
       <a class="wish-find" href="https://www.google.com/search?q={{ search | cgi_escape }}" rel="noopener">🔍 Find a recipe</a>
       {% if site.github.repository_url %}
-      <a class="wish-found" href="{{ site.github.repository_url }}/issues/new?template=add-recipe.yml&title={{ add_title | cgi_escape }}&wish={{ wish_id | cgi_escape }}">Found one: add it</a>
-      <a class="wish-remove" href="{{ site.github.repository_url }}/delete/{{ site.branch | default: 'main' }}/{{ wish.path }}">Remove</a>
+      <a class="wish-found" data-family="add" data-wish="{{ wish_id }}" data-dish="{{ wish.dish | escape }}" href="{{ site.github.repository_url }}/issues/new?template=add-recipe.yml&title={{ add_title | cgi_escape }}&wish={{ wish_id | cgi_escape }}">Found one: add it</a>
+      <a class="wish-remove" data-family="unwish" data-wish="{{ wish_id }}" data-dish="{{ wish.dish | escape }}" href="{{ site.github.repository_url }}/delete/{{ site.branch | default: 'main' }}/{{ wish.path }}">Remove</a>
       {% endif %}
     </div>
   </li>

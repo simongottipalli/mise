@@ -53,6 +53,9 @@ def add_wish(body: str, today: dt.date) -> tuple[Path, str]:
     lines = ["---", f"dish: {yaml_value(dish)}"]
     if link:
         lines.append(f"link: {yaml_value(link)}")
+    added_by = " ".join(fields.get("added by", "").split())[:40]
+    if added_by:
+        lines.append(f"added_by: {yaml_value(added_by)}")
     lines += [f"added: {today.isoformat()}", "---", ""]
     if note:
         lines += [note, ""]
@@ -73,14 +76,24 @@ def remove_wish(wish_id: str) -> str | None:
 
 def main() -> int:
     today = dt.datetime.now(TIMEZONE).date()
+    body = os.environ.get("ISSUE_BODY", "")
     try:
-        path, dish = add_wish(os.environ.get("ISSUE_BODY", ""), today)
+        if os.environ.get("ISSUE_TITLE", "").startswith("Remove wish"):
+            wish_id = form_fields(body).get("wishlist dish", "")
+            dish = remove_wish(wish_id)
+            if not dish:
+                raise WishError("That dish isn't on the wishlist any more.")
+            message = f"🗑️ Took **{dish}** off your wishlist."
+            path = WISHLIST / f"{wish_id}.md"
+        else:
+            path, dish = add_wish(body, today)
+            message = f"⭐ Added **{dish}** to your wishlist."
     except WishError as err:
         print(f"::error::{err}", file=sys.stderr)
         _output(error=str(err))
         return 1
-    print(f"Added {dish} to the wishlist ({path.as_posix()})")
-    _output(path=path.as_posix(), dish=dish)
+    print(message)
+    _output(path=path.as_posix(), dish=dish, message=message)
     return 0
 
 

@@ -17,10 +17,10 @@ layout: default
       <p class="verified">{% include verified-icon.html %} Tried &amp; approved</p>
       {% endif %}
       <p class="last-made">
-        {% if page.last_made %}Last made {{ page.last_made | date: "%-d %b %Y" }}{% if page.times_made > 1 %} · {{ page.times_made }} times{% endif %}{% else %}Not made yet{% endif %}
+        {% if page.last_made %}Last made {{ page.last_made | date: "%-d %b %Y" }}{% if page.last_made_by %} by {{ page.last_made_by }}{% endif %}{% if page.times_made > 1 %} · {{ page.times_made }} times{% endif %}{% else %}Not made yet{% endif %}
       </p>
       {% if site.github.repository_url %}
-      <a class="made-button" href="{{ made_url }}">🍳 I made this</a>
+      <a class="made-button" data-family="made" data-recipe="{{ page.slug }}" data-title="{{ page.title | escape }}" href="{{ made_url }}">🍳 I made this</a>
       {% endif %}
     </div>
 
@@ -50,6 +50,7 @@ layout: default
     <a href="{{ page.source }}" rel="noopener">Original recipe on {{ host }}{% if page.author %} by {{ page.author }}{% endif %} ↗</a>
     {% endif %}
     {% if site.github.repository_url %}
+    {% if page.added_by %}<span>Added by {{ page.added_by }}</span>{% endif %}
     <a href="{{ edit_url }}">Edit on GitHub</a>
     {% endif %}
   </footer>

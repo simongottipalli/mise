@@ -14,11 +14,12 @@ jobs:
   import:
     # Only people with write access can add recipes, so strangers can't make
     # the workflow download pages or commit to your repo.
-    # Issues titled "Made …" (cooking logs) and "Wish …" (wishlist) have their own workflows.
+    # Issues titled "Made …" (cooking logs), "Wish …" and "Remove wish …" have their own workflows.
     if: >-
       contains(fromJSON('["OWNER", "MEMBER", "COLLABORATOR"]'), github.event.issue.author_association)
       && !startsWith(github.event.issue.title, 'Made')
       && !startsWith(github.event.issue.title, 'Wish')
+      && !startsWith(github.event.issue.title, 'Remove wish')
     runs-on: ubuntu-latest
     permissions:
       contents: write
