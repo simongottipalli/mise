@@ -2,6 +2,11 @@ title: Mise
 description: Everything in its place, ready to cook.
 branch: main  # used for "Edit on GitHub" links
 
+# Served from a custom domain (set in Settings > Pages), so the site lives at
+# the root, not under /mise/.
+url: "https://mise.sisu.fyi"
+baseurl: ""
+
 # Address of the family service on Sliplane (see README). Leave empty to use GitHub forms.
 family_api: "https://mise.sliplane.app"
 
