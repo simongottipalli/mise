@@ -21,7 +21,7 @@ import sys
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-from recipe_files import get_field, set_field
+from recipe_files import form_fields, get_field, set_field
 
 RECIPES = Path("_recipes")
 TIMEZONE = ZoneInfo(os.environ.get("COOKBOOK_TZ", "Europe/Oslo"))
@@ -29,15 +29,6 @@ TIMEZONE = ZoneInfo(os.environ.get("COOKBOOK_TZ", "Europe/Oslo"))
 
 class LogError(Exception):
     pass
-
-
-def form_fields(body: str) -> dict[str, str]:
-    """Turn '### Heading\\n\\nvalue' sections of an issue form into a dict."""
-    fields: dict[str, str] = {}
-    for match in re.finditer(r"^###\s+(.+?)\s*\n(.*?)(?=^###\s|\Z)", body or "", re.MULTILINE | re.DOTALL):
-        value = match.group(2).strip()
-        fields[match.group(1).strip().lower()] = "" if value == "_No response_" else value
-    return fields
 
 
 def find_recipe(name: str) -> Path:

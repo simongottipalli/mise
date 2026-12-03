@@ -6,6 +6,9 @@ layout: default
 <section class="intro">
   <h1>{{ site.title }}</h1>
   <p>{{ site.description }}</p>
+  {% if site.wishlist.size > 0 %}
+  <a class="wish-teaser" href="{{ '/wishlist/' | relative_url }}">⭐ {{ site.wishlist.size }} {% if site.wishlist.size == 1 %}dish{% else %}dishes{% endif %} on your wishlist →</a>
+  {% endif %}
   <input class="search" type="search" placeholder="Search {{ recipes.size }} recipes…" aria-label="Search recipes" autocomplete="off">
   <div class="tag-filter" aria-label="Filter by tag"></div>
 </section>

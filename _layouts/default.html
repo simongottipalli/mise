@@ -13,12 +13,15 @@
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍲</text></svg>">
   <link rel="stylesheet" href="{{ '/assets/style.css' | relative_url }}">
 </head>
-<body class="{{ page.layout }}">
+<body class="{% if page.url == '/' %}home{% else %}{{ page.layout }}{% endif %}">
   <header class="site-header">
     <a class="site-title" href="{{ '/' | relative_url }}">{{ site.title }}</a>
-    {% if site.github.repository_url %}
-    <a class="add-button" href="{{ site.github.repository_url }}/issues/new?template=add-recipe.yml">+ Add recipe</a>
-    {% endif %}
+    <nav class="site-nav">
+      <a class="nav-link{% if page.url == '/wishlist/' %} active{% endif %}" href="{{ '/wishlist/' | relative_url }}">Wishlist{% if site.wishlist.size > 0 %} <span class="count">{{ site.wishlist.size }}</span>{% endif %}</a>
+      {% if site.github.repository_url %}
+      <a class="add-button" href="{{ site.github.repository_url }}/issues/new?template=add-recipe.yml">+ Add recipe</a>
+      {% endif %}
+    </nav>
   </header>
 
   <main>

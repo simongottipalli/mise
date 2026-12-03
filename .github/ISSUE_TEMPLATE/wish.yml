@@ -1,0 +1,22 @@
+name: Add to wishlist
+description: A dish you want to try but don't have a recipe for yet.
+title: "Wish"
+body:
+  - type: input
+    id: dish
+    attributes:
+      label: Dish
+      placeholder: Butter chicken
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: Notes
+      description: Optional. Where you had it, who recommended it, what made it special…
+  - type: input
+    id: link
+    attributes:
+      label: Inspiration link
+      description: Optional. A photo, restaurant, video or article.
+      placeholder: https://

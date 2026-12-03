@@ -435,6 +435,16 @@ def main(argv: list[str] | None = None) -> int:
 
     print(f"Saved '{title}' to {path.as_posix()}")
     set_output(path=path.as_posix(), title=title, slug=path.stem)
+
+    # Started from a wishlist dish? Then it has a recipe now: take it off the list.
+    from recipe_files import form_fields
+    from wishlist import remove_wish
+
+    wish = form_fields(os.environ.get("ISSUE_BODY", "")).get("wishlist dish", "")
+    removed = remove_wish(wish) if wish else None
+    if removed:
+        print(f"Removed '{removed}' from the wishlist")
+        set_output(removed_wish=removed)
     return 0
 
 

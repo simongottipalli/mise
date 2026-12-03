@@ -10,3 +10,8 @@ body:
       placeholder: https://www.example.com/recipes/lasagna
     validations:
       required: true
+  - type: input
+    id: wish
+    attributes:
+      label: Wishlist dish
+      description: Filled in for you when you start from the wishlist. The dish is taken off the wishlist once the recipe is added.

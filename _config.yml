@@ -6,6 +6,8 @@ collections:
   recipes:
     output: true
     permalink: /recipes/:name/
+  wishlist:
+    output: false
 
 defaults:
   - scope:

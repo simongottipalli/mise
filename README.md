@@ -77,6 +77,19 @@ Tried recipes get a green seal, and the **✓ Tried** button on the home page sh
 only those. You can also set `tried: true`, `last_made: 2026-12-03` or
 `times_made: 4` by editing the recipe file directly.
 
+## Wishlist ⭐
+
+The **Wishlist** page holds dishes you want to try but don't have a recipe for yet.
+
+- **+ Add a dish** opens a short form: the dish, optional notes (where you had it,
+  who recommended it) and an optional inspiration link.
+- **🔍 Find a recipe** searches the web for the dish.
+- **Found one: add it** opens the usual "Add recipe" form, linked to that dish.
+  Paste the recipe link, and once it's imported the dish leaves the wishlist by itself.
+- **Remove** deletes a dish you've lost interest in (or wrote up by hand).
+
+Each dish is a small file in the `_wishlist` folder, so you can also add or edit them there.
+
 ## Photos
 
 Photos are saved in the repo (`assets/images/recipes/`), shrunk to 1200 pixels
@@ -108,10 +121,13 @@ The issue gets a comment explaining why and stays open. Common reasons:
 | `scripts/import_recipe.py` | Downloads a recipe page and writes the markdown file |
 | `scripts/log_cook.py` | Records an "I made this" entry in the recipe file |
 | `scripts/localize_images.py` | Downloads any linked photos into the repo |
+| `scripts/wishlist.py` | Adds a dish to the wishlist (`_wishlist/`) |
 | `.github/workflows/import-recipe.yml` | Runs the import when an issue with a link is opened |
 | `.github/workflows/log-cook.yml` | Runs the cook log when a "Made …" issue is opened |
+| `.github/workflows/wishlist.yml` | Adds a dish when a "Wish …" issue is opened |
 | `.github/workflows/publish-site.yml` | Saves photos, builds the website with Jekyll and publishes it |
 | `_recipes/` | Your recipes |
+| `_wishlist/` | Dishes on your wishlist |
 | `_layouts/`, `assets/`, `index.html` | The website's design |
 
 Test the importer locally with `python3 scripts/import_recipe.py <url>`, or

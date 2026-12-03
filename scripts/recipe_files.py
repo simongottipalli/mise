@@ -68,6 +68,19 @@ def set_field(text: str, key: str, value: str) -> str:
 
 
 # --------------------------------------------------------------------------
+# Issue forms
+# --------------------------------------------------------------------------
+
+def form_fields(body: str) -> dict[str, str]:
+    """Turn '### Heading\\n\\nvalue' sections of an issue form into a dict."""
+    fields: dict[str, str] = {}
+    for match in re.finditer(r"^###\s+(.+?)\s*\n(.*?)(?=^###\s|\Z)", body or "", re.MULTILINE | re.DOTALL):
+        value = match.group(2).strip()
+        fields[match.group(1).strip().lower()] = "" if value == "_No response_" else value
+    return fields
+
+
+# --------------------------------------------------------------------------
 # Photos
 # --------------------------------------------------------------------------
 

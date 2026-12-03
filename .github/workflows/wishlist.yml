@@ -1,0 +1,91 @@
+# "+ Add a dish" on the wishlist page opens an issue titled "Wish …". This
+# workflow saves the dish to _wishlist/, publishes the site and closes the issue.
+name: Add to wishlist
+
+on:
+  issues:
+    types: [opened]
+
+# No shared concurrency group: GitHub keeps only one run waiting per group and
+# cancels the others, which dropped recipes added in quick succession.
+# Simultaneous runs are fine; pushes retry on top of each other's commits.
+
+jobs:
+  log:
+    if: >-
+      contains(fromJSON('["OWNER", "MEMBER", "COLLABORATOR"]'), github.event.issue.author_association)
+      && startsWith(github.event.issue.title, 'Wish')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      issues: write
+    outputs:
+      path: ${{ steps.log.outputs.path }}
+      dish: ${{ steps.log.outputs.dish }}
+    steps:
+      # Plain git clone: actions/checkout can't read this SHA-256 repo.
+      - name: Check out
+        env:
+          TOKEN: ${{ github.token }}
+          BRANCH: ${{ github.event.repository.default_branch }}
+        run: git clone --depth 1 --branch "$BRANCH" "https://x-access-token:${TOKEN}@${GITHUB_SERVER_URL#https://}/${GITHUB_REPOSITORY}.git" .
+
+      - name: Save the dish
+        id: log
+        continue-on-error: true
+        env:
+          ISSUE_BODY: ${{ github.event.issue.body }}
+        run: python3 scripts/wishlist.py
+
+      - name: Commit
+        if: steps.log.outcome == 'success'
+        env:
+          WISH_PATH: ${{ steps.log.outputs.path }}
+          DISH: ${{ steps.log.outputs.dish }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "$WISH_PATH"
+          git commit -m "Wishlist: $DISH" -m "From issue #$ISSUE_NUMBER"
+          for attempt in 1 2 3 4 5; do
+            git pull --rebase --quiet && git push && break
+            echo "Push clashed with another update, retrying ($attempt)..."; sleep $((attempt * 3))
+          done
+
+      - name: Explain what went wrong
+        if: steps.log.outcome == 'failure'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          ERROR: ${{ steps.log.outputs.error }}
+        run: |
+          gh issue comment "$ISSUE_NUMBER" --repo "$GITHUB_REPOSITORY" --body "⚠️ I couldn't add this to the wishlist.
+
+          ${ERROR:-Something unexpected went wrong. Check the workflow log for details.}"
+          exit 1
+
+  publish:
+    needs: log
+    if: needs.log.outputs.path != ''
+    permissions:
+      contents: write
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/publish-site.yml
+
+  announce:
+    needs: [log, publish]
+    if: always() && needs.log.outputs.path != ''
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
+      - name: Reply and close the issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          DISH: ${{ needs.log.outputs.dish }}
+          PAGE_URL: ${{ needs.publish.outputs.page_url || format('https://{0}.github.io/{1}/', github.repository_owner, github.event.repository.name) }}
+        run: |
+          gh issue close "$ISSUE_NUMBER" --repo "$GITHUB_REPOSITORY" --comment "⭐ Added **$DISH** to your wishlist. [Open the wishlist](${PAGE_URL%/}/wishlist/)"
