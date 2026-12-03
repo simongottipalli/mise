@@ -56,6 +56,11 @@ last_made: 2026-11-29
 
 Only `title` is required. Leave out any line you don't need.
 
+Tags work best in this order: the course (`breakfast`, `main`, `side`, `dessert`, `snack`),
+the cuisine (`indian`, `italian`), the kind of dish (`pasta`, `curry`, `biryani`), and then
+what's in it (`chicken`, `pork`, `beef`, `fish`) or `vegetarian`. Recipes added from a link
+get tags in this order automatically, and you can change them afterwards.
+
 ## Editing and notes
 
 Every recipe page has an **Edit on GitHub** link. Tap the pencil icon on GitHub

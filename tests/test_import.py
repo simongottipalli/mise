@@ -54,8 +54,19 @@ class ConverterTests(unittest.TestCase):
         self.assertEqual(ir.tidy_brackets("1 ½ cups poha ((beaten rice flakes )(thick to medium flakes))"),
                          "1 ½ cups poha (beaten rice flakes, thick to medium flakes)")
         self.assertEqual(ir.tidy_brackets("2 tbsp coriander ( chopped)"), "2 tbsp coriander (chopped)")
-        self.assertEqual(ir.tags({"recipeCategory": "Breakfast", "keywords": "poha, how to make poha, poha recipe, indian breakfast"}),
-                         ["breakfast", "poha", "indian breakfast"])
+        self.assertEqual(ir.tags({"recipeCategory": "Breakfast", "recipeCuisine": "Indian",
+                                  "keywords": "poha, how to make poha, poha recipe, indian breakfast",
+                                  "recipeIngredient": ["1 1/2 cups poha", "1 onion", "2 tbsp peanuts"]}),
+                         ["breakfast", "indian", "poha", "vegetarian"])
+        self.assertEqual(ir.tags({"name": "Creamy Chicken and Bacon Pasta", "recipeCategory": "Dinner",
+                                  "recipeCuisine": "Western",
+                                  "recipeIngredient": ["180 g fettuccine", "150 g bacon", "180 g chicken breast"]}),
+                         ["main", "italian", "pasta", "chicken", "pork"])
+        self.assertEqual(ir.tags({"name": "Sheera", "recipeCategory": "Dessert / Sweet",
+                                  "recipeCuisine": "Indian", "recipeIngredient": ["1/2 cup suji", "ghee"]}),
+                         ["dessert", "sweet", "indian", "vegetarian"])
+        self.assertEqual(ir.tags({"name": "Pad Thai", "recipeIngredient": ["noodles", "2 tbsp fish sauce", "1 eggplant"]}),
+                         [])
         self.assertEqual(ir.find_url("Add https://x.no/oppskrift/1. please"), "https://x.no/oppskrift/1")
 
 
