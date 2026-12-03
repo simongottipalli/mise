@@ -6,7 +6,7 @@ servings: "4 people"
 prep_time: "30 min"
 cook_time: "1 h"
 total_time: "3 h"
-tags: ["main", "indian", "hyderabadi biryani"]
+tags: ["main", "indian", "chicken", "biryani"]
 added: 2026-12-03
 tried: false  # change to true once you've made it and liked it
 ---
