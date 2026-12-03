@@ -6,9 +6,9 @@ on:
   issues:
     types: [opened]
 
-concurrency:
-  group: import-recipe
-  cancel-in-progress: false
+# No shared concurrency group: GitHub keeps only one run waiting per group and
+# cancels the others, which dropped recipes added in quick succession.
+# Simultaneous runs are fine; pushes retry on top of each other's commits.
 
 jobs:
   import:
@@ -65,7 +65,10 @@ jobs:
           git add "$RECIPE_PATH"
           git add assets/images 2>/dev/null || true
           git commit -m "Add recipe: $RECIPE_TITLE" -m "From issue #$ISSUE_NUMBER"
-          git pull --rebase --quiet && git push
+          for attempt in 1 2 3 4 5; do
+            git pull --rebase --quiet && git push && break
+            echo "Push clashed with another update, retrying ($attempt)..."; sleep $((attempt * 3))
+          done
 
       - name: Explain what went wrong
         if: steps.convert.outcome == 'failure'
@@ -104,12 +107,12 @@ jobs:
           TITLE: ${{ needs.import.outputs.title }}
           RECIPE_PATH: ${{ needs.import.outputs.path }}
           SLUG: ${{ needs.import.outputs.slug }}
-          PAGE_URL: ${{ needs.publish.outputs.page_url }}
+          PAGE_URL: ${{ needs.publish.outputs.page_url || format('https://{0}.github.io/{1}/', github.repository_owner, github.event.repository.name) }}
           PUBLISH_RESULT: ${{ needs.publish.result }}
           BRANCH: ${{ github.event.repository.default_branch }}
         run: |
           EDIT_URL="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/edit/$BRANCH/$RECIPE_PATH"
-          if [ "$PUBLISH_RESULT" = "success" ] && [ -n "$PAGE_URL" ]; then
+          if [ "$PUBLISH_RESULT" != "failure" ]; then
             LIVE="🍽️ **[Open the recipe](${PAGE_URL%/}/recipes/$SLUG/)**"
           else
             LIVE="The recipe is saved, but the website didn't update. Check that **Settings → Pages → Source** is set to **GitHub Actions**."
