@@ -36,6 +36,7 @@ tags: ["breakfast", "family"]
 image: "https://link-to-a-photo.jpg"
 added: 2026-12-03
 tried: true
+last_made: 2026-11-29
 ---
 
 ## Ingredients
@@ -61,14 +62,28 @@ Every recipe page has an **Edit on GitHub** link. Tap the pencil icon on GitHub
 to change anything, like adding your own tips under **Notes**. The site updates
 a minute after you save.
 
-## Marking a recipe as tried ✓
+## Logging when you cook something 🍳
 
-Once you've cooked a recipe and you're happy with it, give it the
-**Tried & approved** seal: on the recipe page tap **Not tried yet · mark as tried**,
-change `tried: false` to `tried: true`, and tap **Commit changes**.
+Every recipe page has an **I made this** button. It opens a short form with the
+recipe already filled in:
 
-Tried recipes get a green seal on the home page and the recipe page, and the
-**✓ Tried** button on the home page shows only those.
+- **When did you make it?** Leave it empty for today, or write "yesterday" or a date.
+- **Tried & approved:** tick this if you liked it, and the recipe gets the green seal.
+
+Submit it, and a minute later the recipe shows **Last made 3 Dec 2026 · 4 times**,
+and the card on the home page shows when you last made it.
+
+Tried recipes get a green seal, and the **✓ Tried** button on the home page shows
+only those. You can also set `tried: true`, `last_made: 2026-12-03` or
+`times_made: 4` by editing the recipe file directly.
+
+## Photos
+
+Photos are saved in the repo (`assets/images/recipes/`), shrunk to 1200 pixels
+wide, so they keep working even if the original website changes. If you add a
+recipe by hand with `image: "https://…"`, the photo is downloaded automatically
+the next time the site is published. You can also upload your own photo to that
+folder and point `image:` at it, like `image: "/assets/images/recipes/waffles.jpg"`.
 
 ## Cooking from your phone
 
@@ -86,16 +101,16 @@ The issue gets a comment explaining why and stays open. Common reasons:
   "Recipe" data that most recipe sites include. Pages without it, like a recipe
   inside a blog post with no recipe card, need to be added by hand.
 
-Photos are linked from the original website, not copied. If a site removes its
-photo, replace the `image` line with another link, or delete it.
-
 ## How it works
 
 | File | What it does |
 | --- | --- |
-| `scripts/import_recipe.py` | Downloads a recipe page and writes the markdown file (Python, no extra packages) |
-| `.github/workflows/import-recipe.yml` | Runs the import when an issue is opened, then replies and closes it |
-| `.github/workflows/publish-site.yml` | Builds the website with Jekyll and publishes it to GitHub Pages |
+| `scripts/import_recipe.py` | Downloads a recipe page and writes the markdown file |
+| `scripts/log_cook.py` | Records an "I made this" entry in the recipe file |
+| `scripts/localize_images.py` | Downloads any linked photos into the repo |
+| `.github/workflows/import-recipe.yml` | Runs the import when an issue with a link is opened |
+| `.github/workflows/log-cook.yml` | Runs the cook log when a "Made …" issue is opened |
+| `.github/workflows/publish-site.yml` | Saves photos, builds the website with Jekyll and publishes it |
 | `_recipes/` | Your recipes |
 | `_layouts/`, `assets/`, `index.html` | The website's design |
 

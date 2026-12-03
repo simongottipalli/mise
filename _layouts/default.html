@@ -9,7 +9,7 @@
   <meta name="theme-color" content="#1c1917" media="(prefers-color-scheme: dark)">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="{{ site.title }}">
-  {% if page.image %}<meta property="og:image" content="{{ page.image }}">{% endif %}
+  {% if page.image %}<meta property="og:image" content="{% if page.image contains '://' %}{{ page.image }}{% else %}{{ page.image | absolute_url }}{% endif %}">{% endif %}
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍲</text></svg>">
   <link rel="stylesheet" href="{{ '/assets/style.css' | relative_url }}">
 </head>

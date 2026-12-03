@@ -15,14 +15,15 @@ layout: default
   <li class="card" data-search="{{ recipe.title | downcase | escape }} {{ recipe.tags | join: ' ' | downcase | escape }}" data-tags="{{ recipe.tags | join: '|' | escape }}"{% if recipe.tried %} data-tried{% endif %}>
     <a href="{{ recipe.url | relative_url }}">
       {% if recipe.image %}
-      <img src="{{ recipe.image }}" alt="" loading="lazy" referrerpolicy="no-referrer">
+      <img src="{% if recipe.image contains '://' %}{{ recipe.image }}{% else %}{{ recipe.image | relative_url }}{% endif %}" alt="" loading="lazy" referrerpolicy="no-referrer">
       {% else %}
       <div class="placeholder" aria-hidden="true">{{ recipe.title | slice: 0 }}</div>
       {% endif %}
       {% if recipe.tried %}<span class="card-seal" title="Tried &amp; approved">{% include verified-icon.html %}</span>{% endif %}
       <div class="card-text">
         <h2>{{ recipe.title }}</h2>
-        {% if recipe.total_time %}<p>{{ recipe.total_time }}</p>{% endif %}
+        {% capture card_meta %}{% if recipe.total_time %}<span>{{ recipe.total_time }}</span>{% endif %}{% if recipe.total_time and recipe.last_made %} · {% endif %}{% if recipe.last_made %}<span>made {{ recipe.last_made | date: "%-d %b" }}</span>{% endif %}{% endcapture %}
+        {% if card_meta != "" %}<p>{{ card_meta }}</p>{% endif %}
       </div>
     </a>
   </li>

@@ -176,6 +176,7 @@ main { max-width: 760px; margin: 0 auto; padding: 0 20px 64px; }
 .card-text { padding: 10px 12px 12px; }
 .card h2 { font-size: 17px; margin: 0; }
 .card p { margin: 2px 0 0; font-size: 14px; color: var(--muted); }
+.card p span { white-space: nowrap; }
 
 .empty { color: var(--muted); text-align: center; margin-top: 40px; }
 
@@ -199,7 +200,29 @@ main { max-width: 760px; margin: 0 auto; padding: 0 20px 64px; }
 .seal-shape { fill: var(--verified); }
 .seal-check { fill: none; stroke: var(--surface); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 
-.verified, .not-tried { margin: 0 0 14px; font-size: 15px; }
+.cook-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin: 0 0 16px;
+}
+.cook-status p { margin: 0; }
+.last-made { font-size: 15px; color: var(--muted); }
+.made-button {
+  margin-left: auto;
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+  color: var(--accent);
+  border: 1.5px solid var(--accent);
+  border-radius: 999px;
+  padding: 5px 14px;
+  white-space: nowrap;
+}
+.made-button:active { background: var(--accent-soft); }
+
+.verified { font-size: 15px; }
 .verified {
   display: inline-flex;
   align-items: center;
@@ -211,7 +234,6 @@ main { max-width: 760px; margin: 0 auto; padding: 0 20px 64px; }
   font-weight: 600;
 }
 .verified .seal { width: 22px; height: 22px; }
-.not-tried a { color: var(--muted); }
 .tag-filter button.tried-filter[aria-pressed="true"] {
   background: var(--verified);
   border-color: var(--verified);

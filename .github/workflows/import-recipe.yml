@@ -14,7 +14,10 @@ jobs:
   import:
     # Only people with write access can add recipes, so strangers can't make
     # the workflow download pages or commit to your repo.
-    if: contains(fromJSON('["OWNER", "MEMBER", "COLLABORATOR"]'), github.event.issue.author_association)
+    # Issues titled "Made …" are cooking logs, handled by log-cook.yml.
+    if: >-
+      contains(fromJSON('["OWNER", "MEMBER", "COLLABORATOR"]'), github.event.issue.author_association)
+      && !startsWith(github.event.issue.title, 'Made')
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -32,6 +35,14 @@ jobs:
           BRANCH: ${{ github.event.repository.default_branch }}
         run: git clone --depth 1 --branch "$BRANCH" "https://x-access-token:${TOKEN}@${GITHUB_SERVER_URL#https://}/${GITHUB_REPOSITORY}.git" .
 
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install the photo resizer
+        run: |
+          pip install --quiet pillow || echo "Pillow unavailable, photos saved without resizing"
+
       - name: Convert the recipe page to markdown
         id: convert
         continue-on-error: true
@@ -40,7 +51,7 @@ jobs:
           # so odd characters in an issue title can't run as commands.
           ISSUE_TITLE: ${{ github.event.issue.title }}
           ISSUE_BODY: ${{ github.event.issue.body }}
-        run: python3 scripts/import_recipe.py
+        run: python scripts/import_recipe.py
 
       - name: Commit the new recipe
         if: steps.convert.outcome == 'success'
@@ -52,8 +63,9 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add "$RECIPE_PATH"
+          git add assets/images 2>/dev/null || true
           git commit -m "Add recipe: $RECIPE_TITLE" -m "From issue #$ISSUE_NUMBER"
-          git push
+          git pull --rebase --quiet && git push
 
       - name: Explain what went wrong
         if: steps.convert.outcome == 'failure'
@@ -73,7 +85,7 @@ jobs:
     needs: import
     if: needs.import.outputs.path != ''
     permissions:
-      contents: read
+      contents: write
       pages: write
       id-token: write
     uses: ./.github/workflows/publish-site.yml

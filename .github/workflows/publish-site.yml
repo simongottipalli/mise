@@ -1,6 +1,6 @@
 # Builds the Jekyll site and publishes it to GitHub Pages.
-# Runs when you change files yourself, and is also called by "Import recipe"
-# (pushes made by a workflow don't start other workflows on their own).
+# Runs when you change files yourself, and is also called by the other
+# workflows (pushes made by a workflow don't start other workflows on their own).
 name: Publish site
 
 on:
@@ -14,7 +14,7 @@ on:
         value: ${{ jobs.deploy.outputs.page_url }}
 
 permissions:
-  contents: read
+  contents: write
   pages: write
   id-token: write
 
@@ -33,6 +33,24 @@ jobs:
           TOKEN: ${{ github.token }}
           BRANCH: ${{ github.event.repository.default_branch }}
         run: git clone --depth 1 --branch "$BRANCH" "https://x-access-token:${TOKEN}@${GITHUB_SERVER_URL#https://}/${GITHUB_REPOSITORY}.git" .
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      # Recipes added by hand may still link to photos on other websites.
+      - name: Save linked photos into the repo
+        run: |
+          pip install --quiet pillow || echo "Pillow unavailable: photos saved without resizing"
+          cd "$GITHUB_WORKSPACE" && python scripts/localize_images.py
+          if [ -n "$(git status --porcelain)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add _recipes assets/images
+            git commit -m "Save recipe photos in the repo"
+            git pull --rebase --quiet && git push
+          fi
+
       - uses: actions/jekyll-build-pages@v1
         with:
           source: ./

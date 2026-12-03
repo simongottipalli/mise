@@ -3,18 +3,26 @@ layout: default
 ---
 <article class="recipe">
   {% if page.image %}
-  <img class="recipe-hero" src="{{ page.image }}" alt="" loading="eager" referrerpolicy="no-referrer">
+  <img class="recipe-hero" src="{% if page.image contains '://' %}{{ page.image }}{% else %}{{ page.image | relative_url }}{% endif %}" alt="" loading="eager" referrerpolicy="no-referrer">
   {% endif %}
 
   <header class="recipe-header">
     <h1>{{ page.title }}</h1>
 
     {% capture edit_url %}{{ site.github.repository_url }}/edit/{{ site.branch | default: "main" }}/{{ page.path }}{% endcapture %}
-    {% if page.tried %}
-    <p class="verified">{% include verified-icon.html %} Tried &amp; approved</p>
-    {% elsif site.github.repository_url %}
-    <p class="not-tried"><a href="{{ edit_url }}">Not tried yet · mark as tried</a></p>
-    {% endif %}
+    {% capture made_title %}Made: {{ page.title }}{% endcapture %}
+    {% capture made_url %}{{ site.github.repository_url }}/issues/new?template=made-it.yml&title={{ made_title | cgi_escape }}&recipe={{ page.slug | cgi_escape }}{% endcapture %}
+    <div class="cook-status">
+      {% if page.tried %}
+      <p class="verified">{% include verified-icon.html %} Tried &amp; approved</p>
+      {% endif %}
+      <p class="last-made">
+        {% if page.last_made %}Last made {{ page.last_made | date: "%-d %b %Y" }}{% if page.times_made > 1 %} · {{ page.times_made }} times{% endif %}{% else %}Not made yet{% endif %}
+      </p>
+      {% if site.github.repository_url %}
+      <a class="made-button" href="{{ made_url }}">🍳 I made this</a>
+      {% endif %}
+    </div>
 
     <ul class="facts">
       {% if page.total_time %}<li><span>Total</span>{{ page.total_time }}</li>{% endif %}

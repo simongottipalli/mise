@@ -28,6 +28,8 @@ import urllib.request
 from html.parser import HTMLParser
 from pathlib import Path
 
+from recipe_files import get_field, save_image, set_field, yaml_value
+
 USER_AGENT = (
     "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0) AppleWebKit/605.1.15 "
     "(KHTML, like Gecko) Version/17.0 Safari/605.1.15"
@@ -304,11 +306,6 @@ def slugify(text: str) -> str:
 # Writing markdown
 # --------------------------------------------------------------------------
 
-def yaml_value(value) -> str:
-    # JSON strings and lists are valid YAML and handle any quoting safely.
-    return json.dumps(value, ensure_ascii=False)
-
-
 def to_markdown(recipe: dict, source_url: str, meta: dict, today: dt.date) -> tuple[str, str]:
     title = clean(recipe.get("name")) or clean(meta.get("og:title")) or "Untitled recipe"
     # "Poha Recipe (Indian Breakfast)" -> "Poha (Indian Breakfast)"
@@ -400,6 +397,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--source-url", help="URL to record when using --html")
     parser.add_argument("--out", default="_recipes", help="folder for recipe files")
     parser.add_argument("--date", help="date to record (YYYY-MM-DD), default today")
+    parser.add_argument("--no-images", action="store_true", help="link photos instead of downloading them")
     args = parser.parse_args(argv)
 
     try:
@@ -424,6 +422,11 @@ def main(argv: list[str] | None = None) -> int:
         today = dt.date.fromisoformat(args.date) if args.date else dt.date.today()
         title, markdown = to_markdown(recipe, url, meta, today)
         path = unique_path(out, slugify(title))
+        image = get_field(markdown, "image")
+        if image and not args.no_images:
+            local = save_image(image, path.stem, referer=url or None)
+            if local:
+                markdown = set_field(markdown, "image", yaml_value(local))
         path.write_text(markdown, encoding="utf-8")
     except RecipeError as err:
         print(f"::error::{err}", file=sys.stderr)

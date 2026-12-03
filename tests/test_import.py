@@ -16,7 +16,7 @@ FIXTURES = ROOT / "tests" / "fixtures"
 def convert(name: str, url: str = "https://example.com/r") -> str:
     with tempfile.TemporaryDirectory() as tmp:
         code = ir.main(["--html", str(FIXTURES / name), "--source-url", url,
-                        "--out", tmp, "--date", "2026-12-03"])
+                        "--out", tmp, "--date", "2026-12-03", "--no-images"])
         assert code == 0
         return next(Path(tmp).glob("*.md")).read_text(encoding="utf-8")
 
