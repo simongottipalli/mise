@@ -1,7 +1,7 @@
 ---
 title: "Hyderabadi Biryani"
 source: "https://www.indianhealthyrecipes.com/hyderabadi-biryani-recipe/"
-image: "https://www.indianhealthyrecipes.com/wp-content/uploads/2022/02/hyderabadi-biryani-recipe-chicken.jpg"
+image: "/assets/images/recipes/hyderabadi-biryani.jpg"
 servings: "4 people"
 prep_time: "30 min"
 cook_time: "1 h"

@@ -1,7 +1,7 @@
 ---
 title: "Bhindi Fry | Okra Stir Fry"
 source: "https://www.indianhealthyrecipes.com/bhindi-fry/#wprm-recipe-container-42593"
-image: "https://www.indianhealthyrecipes.com/wp-content/uploads/2018/07/bhindi-fry.jpg"
+image: "/assets/images/recipes/bhindi-fry-okra-stir-fry.jpg"
 servings: "4"
 prep_time: "15 min"
 cook_time: "25 min"

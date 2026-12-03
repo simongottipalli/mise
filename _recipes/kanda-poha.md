@@ -1,7 +1,7 @@
 ---
 title: "Kanda Poha"
 source: "https://www.indianhealthyrecipes.com/poha-recipe-kanda-batata-poha/"
-image: "https://www.indianhealthyrecipes.com/wp-content/uploads/2020/01/poha.jpg"
+image: "/assets/images/recipes/dadpe-pohe.jpg"
 servings: "2"
 prep_time: "10 min"
 cook_time: "15 min"

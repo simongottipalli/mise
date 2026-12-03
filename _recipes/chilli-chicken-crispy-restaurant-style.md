@@ -1,7 +1,7 @@
 ---
 title: "Chilli Chicken (Crispy Restaurant Style)"
 source: "https://www.indianhealthyrecipes.com/chilli-chicken-dry-recipe-indo-chinese-style/"
-image: "https://www.indianhealthyrecipes.com/wp-content/uploads/2014/11/chilli-chicken-recipe-2.jpg"
+image: "/assets/images/recipes/chilli-chicken-crispy-restaurant-style.jpg"
 servings: "3 people"
 prep_time: "20 min"
 cook_time: "30 min"
