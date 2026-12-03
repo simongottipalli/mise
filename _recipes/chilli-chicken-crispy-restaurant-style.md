@@ -6,7 +6,7 @@ servings: "3 people"
 prep_time: "20 min"
 cook_time: "30 min"
 total_time: "50 min"
-tags: ["appetizer", "indian", "chilli chicken"]
+tags: ["appetizer", "indian", "chicken"]
 added: 2026-12-03
 tried: false  # change to true once you've made it and liked it
 ---
