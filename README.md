@@ -61,6 +61,24 @@ the cuisine (`indian`, `italian`), the kind of dish (`pasta`, `curry`, `biryani`
 what's in it (`chicken`, `pork`, `beef`, `fish`) or `vegetarian`. Recipes added from a link
 get tags in this order automatically, and you can change them afterwards.
 
+## Drafts: write a recipe a bit at a time ✎
+
+Tap **✎ Write a recipe yourself** at the bottom of the home page (or **No link?
+Write the recipe yourself** in the "Add a recipe" form). Fill in what you have:
+a name, ingredients and steps one per line, and notes. A line ending in ":" (like
+"For the sauce:") starts a group of ingredients.
+
+- **Save draft** saves it even if it's half done. It shows up in the cookbook
+  with a yellow **✎ Draft** label, and the **✎ Drafts** button on the home page
+  shows only drafts.
+- **Continue writing** on a draft's page opens the same form with everything
+  filled in. Pick up where you left off, then **Save draft** again or **Finish recipe**.
+- **Finish recipe** needs ingredients and steps, and removes the Draft label.
+
+Whatever you type is also kept on your phone until it's sent, so closing the form
+by accident doesn't lose it. A draft is an ordinary recipe file with `draft: true`,
+so you can also start one by hand, or remove that line to finish it.
+
 ## Editing and notes
 
 Every recipe page has an **Edit on GitHub** link. Tap the pencil icon on GitHub
@@ -160,9 +178,11 @@ The issue gets a comment explaining why and stays open. Common reasons:
 | `scripts/log_cook.py` | Records an "I made this" entry in the recipe file |
 | `scripts/localize_images.py` | Downloads any linked photos into the repo |
 | `scripts/wishlist.py` | Adds a dish to the wishlist (`_wishlist/`) |
+| `scripts/write_recipe.py` | Saves a recipe typed into "Write a recipe", as a draft or finished |
 | `.github/workflows/import-recipe.yml` | Runs the import when an issue with a link is opened |
 | `.github/workflows/log-cook.yml` | Runs the cook log when a "Made …" issue is opened |
 | `.github/workflows/wishlist.yml` | Adds a dish when a "Wish …" issue is opened |
+| `.github/workflows/write-recipe.yml` | Saves a recipe when a "Write recipe …" issue is opened |
 | `.github/workflows/publish-site.yml` | Saves photos, builds the website with Jekyll and publishes it |
 | `_recipes/` | Your recipes |
 | `_wishlist/` | Dishes on your wishlist |

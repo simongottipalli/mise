@@ -1,0 +1,94 @@
+# "Write a recipe" (or "Continue writing" on a draft) opens an issue titled
+# "Write recipe: …". This workflow saves the recipe (as a draft or finished),
+# publishes the site and closes the issue.
+name: Write a recipe
+
+on:
+  issues:
+    types: [opened]
+
+# No shared concurrency group: GitHub keeps only one run waiting per group and
+# cancels the others, which dropped recipes added in quick succession.
+# Simultaneous runs are fine; pushes retry on top of each other's commits.
+
+jobs:
+  write:
+    if: >-
+      contains(fromJSON('["OWNER", "MEMBER", "COLLABORATOR"]'), github.event.issue.author_association)
+      && startsWith(github.event.issue.title, 'Write recipe')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      issues: write
+    outputs:
+      path: ${{ steps.write.outputs.path }}
+      slug: ${{ steps.write.outputs.slug }}
+      message: ${{ steps.write.outputs.message }}
+    steps:
+      # Plain git clone: actions/checkout can't read this SHA-256 repo.
+      - name: Check out
+        env:
+          TOKEN: ${{ github.token }}
+          BRANCH: ${{ github.event.repository.default_branch }}
+        run: git clone --depth 1 --branch "$BRANCH" "https://x-access-token:${TOKEN}@${GITHUB_SERVER_URL#https://}/${GITHUB_REPOSITORY}.git" .
+
+      - name: Save the recipe
+        id: write
+        continue-on-error: true
+        env:
+          ISSUE_BODY: ${{ github.event.issue.body }}
+        run: python3 scripts/write_recipe.py
+
+      - name: Commit
+        if: steps.write.outcome == 'success'
+        env:
+          RECIPE_PATH: ${{ steps.write.outputs.path }}
+          RECIPE_TITLE: ${{ steps.write.outputs.title }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "$RECIPE_PATH"
+          git commit -m "Write recipe: $RECIPE_TITLE" -m "From issue #$ISSUE_NUMBER"
+          for attempt in 1 2 3 4 5; do
+            git pull --rebase --quiet && git push && break
+            echo "Push clashed with another update, retrying ($attempt)..."; sleep $((attempt * 3))
+          done
+
+      - name: Explain what went wrong
+        if: steps.write.outcome == 'failure'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          ERROR: ${{ steps.write.outputs.error }}
+        run: |
+          gh issue comment "$ISSUE_NUMBER" --repo "$GITHUB_REPOSITORY" --body "⚠️ I couldn't save this recipe.
+
+          ${ERROR:-Something unexpected went wrong. Check the workflow log for details.}"
+          exit 1
+
+  publish:
+    needs: write
+    if: needs.write.outputs.path != ''
+    permissions:
+      contents: write
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/publish-site.yml
+
+  announce:
+    needs: [write, publish]
+    if: always() && needs.write.outputs.path != ''
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
+      - name: Reply and close the issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          MESSAGE: ${{ needs.write.outputs.message }}
+          SLUG: ${{ needs.write.outputs.slug }}
+          PAGE_URL: ${{ needs.publish.outputs.page_url || format('https://{0}.github.io/{1}/', github.repository_owner, github.event.repository.name) }}
+        run: |
+          gh issue close "$ISSUE_NUMBER" --repo "$GITHUB_REPOSITORY" --comment "$MESSAGE 🍽️ [Open the recipe](${PAGE_URL%/}/recipes/$SLUG/)"

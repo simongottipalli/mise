@@ -16,6 +16,7 @@
     var params = new URLSearchParams(location.search);
     var activeTag = params.get("tag");
     var onlyTried = params.get("tried") === "1";
+    var onlyDrafts = params.get("draft") === "1";
 
     var counts = {};
     cards.forEach(function (card) {
@@ -29,6 +30,7 @@
       var url = new URL(location.href);
       if (activeTag) url.searchParams.set("tag", activeTag); else url.searchParams.delete("tag");
       if (onlyTried) url.searchParams.set("tried", "1"); else url.searchParams.delete("tried");
+      if (onlyDrafts) url.searchParams.set("draft", "1"); else url.searchParams.delete("draft");
       history.replaceState(null, "", url);
     }
 
@@ -47,6 +49,21 @@
       tagBar.appendChild(triedButton);
     }
 
+    if (cards.some(function (card) { return card.hasAttribute("data-draft"); })) {
+      var draftButton = document.createElement("button");
+      draftButton.type = "button";
+      draftButton.className = "draft-filter";
+      draftButton.textContent = "✎ Drafts";
+      draftButton.setAttribute("aria-pressed", String(onlyDrafts));
+      draftButton.addEventListener("click", function () {
+        onlyDrafts = !onlyDrafts;
+        draftButton.setAttribute("aria-pressed", String(onlyDrafts));
+        updateUrl();
+        filter();
+      });
+      tagBar.appendChild(draftButton);
+    }
+
     tags.forEach(function (tag) {
       var button = document.createElement("button");
       button.type = "button";
@@ -54,7 +71,7 @@
       button.setAttribute("aria-pressed", String(tag === activeTag));
       button.addEventListener("click", function () {
         activeTag = activeTag === tag ? null : tag;
-        Array.prototype.forEach.call(tagBar.querySelectorAll("button:not(.tried-filter)"), function (b) {
+        Array.prototype.forEach.call(tagBar.querySelectorAll("button:not(.tried-filter):not(.draft-filter)"), function (b) {
           b.setAttribute("aria-pressed", String(b.textContent === activeTag));
         });
         updateUrl();
@@ -72,7 +89,8 @@
         var cardTags = (card.dataset.tags || "").split("|");
         var match = words.every(function (w) { return text.indexOf(w) !== -1; }) &&
                     (!activeTag || cardTags.indexOf(activeTag) !== -1) &&
-                    (!onlyTried || card.hasAttribute("data-tried"));
+                    (!onlyTried || card.hasAttribute("data-tried")) &&
+                    (!onlyDrafts || card.hasAttribute("data-draft"));
         card.hidden = !match;
         if (match) shown++;
       });

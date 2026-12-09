@@ -12,6 +12,15 @@ layout: default
     {% capture edit_url %}{{ site.github.repository_url }}/edit/{{ site.branch | default: "main" }}/{{ page.path }}{% endcapture %}
     {% capture made_title %}Made: {{ page.title }}{% endcapture %}
     {% capture made_url %}{{ site.github.repository_url }}/issues/new?template=made-it.yml&title={{ made_title | cgi_escape }}&recipe={{ page.slug | cgi_escape }}{% endcapture %}
+    {% if page.draft %}
+    <div class="draft-banner">
+      <span class="draft-badge">✎ Draft</span>
+      <span class="draft-text">Work in progress</span>
+      {% if site.github.repository_url %}
+      <a class="draft-continue" data-family="write" data-recipe="{{ page.slug }}" data-title="{{ page.title | escape }}" data-servings="{{ page.servings | escape }}" data-time="{{ page.total_time | escape }}" data-tags="{{ page.tags | join: ', ' | escape }}" href="{{ edit_url }}">Continue writing</a>
+      {% endif %}
+    </div>
+    {% endif %}
     <div class="cook-status">
       {% if page.tried %}
       <p class="verified">{% include verified-icon.html %} Tried &amp; approved</p>
