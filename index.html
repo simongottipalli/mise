@@ -15,13 +15,14 @@ layout: default
 
 <ul class="cards">
   {% for recipe in recipes %}
-  <li class="card" data-search="{{ recipe.title | downcase | escape }} {{ recipe.tags | join: ' ' | downcase | escape }}" data-tags="{{ recipe.tags | join: '|' | escape }}"{% if recipe.tried %} data-tried{% endif %}>
+  <li class="card" data-search="{{ recipe.title | downcase | escape }} {{ recipe.tags | join: ' ' | downcase | escape }}" data-tags="{{ recipe.tags | join: '|' | escape }}"{% if recipe.tried %} data-tried{% endif %}{% if recipe.draft %} data-draft{% endif %}>
     <a href="{{ recipe.url | relative_url }}">
       {% if recipe.image %}
       <img src="{% if recipe.image contains '://' %}{{ recipe.image }}{% else %}{{ recipe.image | relative_url }}{% endif %}" alt="" loading="lazy" referrerpolicy="no-referrer">
       {% else %}
       <div class="placeholder" aria-hidden="true">{{ recipe.title | slice: 0 }}</div>
       {% endif %}
+      {% if recipe.draft %}<span class="card-draft">✎ Draft</span>{% endif %}
       {% if recipe.tried %}<span class="card-seal" title="Tried &amp; approved">{% include verified-icon.html %}</span>{% endif %}
       <div class="card-text">
         <h2>{{ recipe.title }}</h2>
@@ -36,3 +37,6 @@ layout: default
 <p class="empty" {% if recipes.size > 0 %}hidden{% endif %}>
   {% if recipes.size > 0 %}No recipes match.{% else %}No recipes yet — tap “+ Add recipe” to add your first one.{% endif %}
 </p>
+{% if site.github.repository_url %}
+<p class="write-teaser">No link? <a data-family="write" href="{{ site.github.repository_url }}/issues/new?template=write-recipe.yml">✎ Write a recipe yourself</a>, and save it as a draft if you're not done.</p>
+{% endif %}

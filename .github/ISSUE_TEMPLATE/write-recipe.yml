@@ -1,0 +1,57 @@
+name: Write a recipe
+description: Type in a recipe yourself. Save it as a draft and finish it later if you like.
+title: "Write recipe"
+body:
+  - type: input
+    id: title
+    attributes:
+      label: Title
+      placeholder: Grandma's waffles
+    validations:
+      required: true
+  - type: textarea
+    id: ingredients
+    attributes:
+      label: Ingredients
+      description: One per line. A line ending in ":" (like "For the sauce:") starts a group.
+  - type: textarea
+    id: instructions
+    attributes:
+      label: Instructions
+      description: One step per line.
+  - type: textarea
+    id: notes
+    attributes:
+      label: Notes
+      description: Optional. Tips, swaps, what to serve it with…
+  - type: input
+    id: servings
+    attributes:
+      label: Servings
+      placeholder: "4"
+  - type: input
+    id: time
+    attributes:
+      label: Total time
+      placeholder: 45 min
+  - type: input
+    id: tags
+    attributes:
+      label: Tags
+      description: Optional, separated by commas.
+      placeholder: dessert, family
+  - type: textarea
+    id: description
+    attributes:
+      label: Description
+      description: Optional. A line or two shown above the ingredients.
+  - type: dropdown
+    id: status
+    attributes:
+      label: Status
+      options:
+        - "Draft: I'll finish it later"
+        - Finished
+      default: 0
+    validations:
+      required: true

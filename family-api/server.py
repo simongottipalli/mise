@@ -43,6 +43,7 @@ SESSION_DAYS = 365
 URL_RE = re.compile(r"^https?://[^\s<>\"]+$")
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 SLUG_RE = re.compile(r"^[a-z0-9][a-z0-9-]{0,80}$")
+MULTILINE = {"notes", "description", "ingredients", "instructions"}
 
 
 # --------------------------------------------------------------------------
@@ -116,7 +117,13 @@ class BadRequest(Exception):
 
 def text(data: dict, key: str, max_len: int, required: bool = False) -> str:
     value = data.get(key)
-    value = "" if value is None else " ".join(str(value).split()) if key != "notes" else str(value).strip()
+    if value is None:
+        value = ""
+    elif key in MULTILINE:
+        # Lines starting with "#" would break the issue's "### Heading" sections.
+        value = "\n".join(re.sub(r"^#+\s*", "", line.rstrip()) for line in str(value).strip().splitlines())
+    else:
+        value = " ".join(str(value).split())
     if required and not value:
         raise BadRequest(f"Please fill in {key}.")
     if len(value) > max_len:
@@ -163,6 +170,25 @@ def build_issue(kind: str, data: dict, who: str) -> tuple[str, str]:
         notes = text(data, "notes", 2000)
         return f"Wish: {dish}", "\n\n".join([
             section("Dish", dish), section("Notes", notes), section("Inspiration link", link), by])
+    if kind == "write":
+        recipe = text(data, "recipe", 90)
+        if recipe and not SLUG_RE.match(recipe):
+            raise BadRequest("Unknown recipe.")
+        name = text(data, "title", 120, required=True)
+        status = "Finished" if data.get("finished") else "Draft"
+        return f"Write recipe: {name}", "\n\n".join([
+            section("Recipe", recipe),
+            section("Title", name),
+            section("Servings", text(data, "servings", 60)),
+            section("Total time", text(data, "time", 60)),
+            section("Tags", text(data, "tags", 200)),
+            section("Description", text(data, "description", 2000)),
+            section("Ingredients", text(data, "ingredients", 8000)),
+            section("Instructions", text(data, "instructions", 15000)),
+            section("Notes", text(data, "notes", 4000)),
+            section("Status", status),
+            by,
+        ])
     if kind == "unwish":
         wish = text(data, "wish", 90, required=True)
         if not SLUG_RE.match(wish):
@@ -241,7 +267,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def read_json(self) -> dict:
         length = int(self.headers.get("Content-Length") or 0)
-        if length > 20_000:
+        if length > 60_000:
             raise BadRequest("Request too large.")
         try:
             data = json.loads(self.rfile.read(length) or b"{}")

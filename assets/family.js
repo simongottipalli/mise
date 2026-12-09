@@ -97,13 +97,14 @@
     var error = sheet.querySelector(".sheet-error");
     form.addEventListener("submit", function (e) {
       e.preventDefault();
-      var button = form.querySelector("button[type=submit]");
+      var button = e.submitter || form.querySelector("button[type=submit]");
+      var buttons = form.querySelectorAll("button[type=submit]");
       var label = button.textContent;
-      button.disabled = true;
+      Array.prototype.forEach.call(buttons, function (b) { b.disabled = true; });
       button.textContent = "Sending…";
       error.hidden = true;
-      handler(new FormData(form)).catch(function (err) {
-        button.disabled = false;
+      Promise.resolve().then(function () { return handler(new FormData(form), button); }).catch(function (err) {
+        Array.prototype.forEach.call(buttons, function (b) { b.disabled = false; });
         button.textContent = label;
         error.textContent = err.message;
         error.hidden = false;
@@ -130,11 +131,12 @@
   }
 
   // ---------- Sending and following progress ----------
-  function send(payload, waiting) {
+  function send(payload, waiting, onSent) {
     return request("POST", "/api/submit", payload).then(function (res) {
+      if (onSent) onSent();
       progress(res.issue, waiting, 0);
     }, function (err) {
-      if (err.status === 401) { signIn(function () { send(payload, waiting); }); return; }
+      if (err.status === 401) { signIn(function () { send(payload, waiting, onSent); }); return; }
       throw err;
     });
   }
@@ -186,7 +188,12 @@
         (navigator.clipboard && navigator.clipboard.readText ? '<button type="button" class="secondary" data-paste>Paste</button>' : "") +
         "</span></label>" +
         (d.dish ? '<p class="sheet-note">⭐ ' + esc(d.dish) + " comes off the wishlist once it's added.</p>" : "") +
-        ERROR + '<button type="submit" class="primary">Add recipe</button></form>', gh);
+        ERROR + '<button type="submit" class="primary">Add recipe</button>' +
+        '<p class="sheet-note write-instead">No link? <button type="button" class="link" data-write>Write the recipe yourself</button></p>' +
+        "</form>", gh);
+      sheet.querySelector("[data-write]").addEventListener("click", function () {
+        forms.write({ title: d.dish || "" }, gh && gh.replace(/template=add-recipe\.yml.*$/, "template=write-recipe.yml"));
+      });
       var paste = sheet.querySelector("[data-paste]");
       if (paste) paste.addEventListener("click", function () {
         navigator.clipboard.readText().then(function (t) { sheet.querySelector("[name=link]").value = t.trim(); }, function () {});
@@ -222,6 +229,66 @@
       });
     },
 
+    write: function (d, gh) {
+      var key = "mise-write:" + (d.recipe || "new");
+      var kept = loadWriting(key);
+      var v = kept || (d.recipe ? fromPage(d) : { title: d.title || "" });
+      function field(label, name, extra) {
+        return "<label><span>" + label + '</span><input name="' + name + '" value="' + esc(v[name]) + '"' + (extra || "") + "></label>";
+      }
+      function area(label, name, rows, placeholder) {
+        return "<label><span>" + label + '</span><textarea name="' + name + '" rows="' + rows + '" placeholder="' + esc(placeholder) + '">' +
+               esc(v[name]) + "</textarea></label>";
+      }
+      var optional = ' <span class="optional">(optional)</span>';
+      show(d.recipe ? "Continue writing" : "Write a recipe",
+        '<form class="sheet-form">' +
+        '<p class="sheet-intro">Fill in what you have so far. Save it as a draft and finish it whenever you like.</p>' +
+        (kept ? '<p class="sheet-note">Picked up what you typed last time on this phone. ' +
+                '<button type="button" class="link" data-discard>Start over</button></p>' : "") +
+        field("Name of the dish", "title", ' required maxlength="120" placeholder="e.g. Grandma\'s waffles"') +
+        area('Ingredients <span class="optional">one per line</span>', "ingredients", 6,
+             "4 eggs\n5 dl milk\nFor the topping:\n2 dl cream") +
+        area('Steps <span class="optional">one per line</span>', "instructions", 6,
+             "Whisk the eggs and sugar.\nAdd the rest and let it rest for 15 minutes.") +
+        area("Notes" + optional, "notes", 2, "Tips, swaps, what to serve it with…") +
+        '<details class="more-details"' + (v.servings || v.time || v.tags || v.description ? " open" : "") + ">" +
+        "<summary>More details</summary><div class=\"sheet-form\">" +
+        '<div class="two-up">' + field("Servings" + optional, "servings", ' maxlength="60" placeholder="4"') +
+        field("Total time" + optional, "time", ' maxlength="60" placeholder="45 min"') + "</div>" +
+        field("Tags" + optional, "tags", ' maxlength="200" placeholder="dessert, family"') +
+        area("Description" + optional, "description", 2, "A line or two shown above the ingredients") +
+        "</div></details>" +
+        ERROR + '<div class="sheet-actions">' +
+        '<button type="submit" class="secondary" value="draft">Save draft</button>' +
+        '<button type="submit" class="primary" value="finish">Finish recipe</button></div></form>', gh);
+
+      var form = sheet.querySelector("form");
+      form.addEventListener("input", function () {
+        var data = {};
+        new FormData(form).forEach(function (value, name) { data[name] = value; });
+        try { localStorage.setItem(key, JSON.stringify(data)); } catch (e) {}
+      });
+      var discard = sheet.querySelector("[data-discard]");
+      if (discard) discard.addEventListener("click", function () {
+        try { localStorage.removeItem(key); } catch (e) {}
+        forms.write(d, gh);
+      });
+      onSubmit(function (f, button) {
+        var finished = button.value === "finish";
+        if (finished && !(String(f.get("ingredients")).trim() && String(f.get("instructions")).trim())) {
+          throw new Error("To finish the recipe it needs both ingredients and steps. You can save it as a draft for now.");
+        }
+        var payload = { kind: "write", recipe: d.recipe || "", finished: finished };
+        ["title", "ingredients", "instructions", "notes", "servings", "time", "tags", "description"].forEach(function (name) {
+          payload[name] = f.get(name) || "";
+        });
+        return send(payload, finished ? "Adding the recipe to the cookbook…" : "Saving your draft…", function () {
+          try { localStorage.removeItem(key); } catch (e) {}
+        });
+      });
+    },
+
     unwish: function (d, gh) {
       show("Remove " + (d.dish || "this dish") + "?",
         '<form class="sheet-form"><p class="sheet-intro">It will disappear from the wishlist.</p>' +
@@ -233,6 +300,37 @@
     }
   };
 
+  // Text typed into "Write a recipe" is kept on this phone until it's sent.
+  function loadWriting(key) {
+    try { return JSON.parse(localStorage.getItem(key)) || null; } catch (e) { return null; }
+  }
+
+  // A draft's current text, read back from the recipe page so it can be edited.
+  function fromPage(d) {
+    var v = { title: d.title || "", servings: d.servings || "", time: d.time || "", tags: d.tags || "" };
+    var parts = { description: [], ingredients: [], instructions: [], notes: [] };
+    var current = "description";
+    var body = document.querySelector(".recipe-body");
+    function clean(el) { return el.textContent.replace(/\s+/g, " ").trim(); }
+    Array.prototype.forEach.call(body ? body.children : [], function (el) {
+      if (el.tagName === "H2") { current = parts[el.id] && el.id !== "description" ? el.id : null; return; }
+      if (!current) return;  // other sections are kept as they are
+      if (el.tagName === "UL" || el.tagName === "OL") {
+        Array.prototype.forEach.call(el.children, function (li) {
+          parts[current].push((current === "notes" && el.tagName === "UL" ? "- " : "") + clean(li));
+        });
+      } else if (/^H[3-6]$/.test(el.tagName) && current !== "notes" && current !== "description") {
+        parts[current].push(clean(el) + ":");
+      } else if (clean(el)) {
+        parts[current].push(clean(el));
+      }
+    });
+    Object.keys(parts).forEach(function (k) {
+      v[k] = parts[k].join(k === "description" ? "\n\n" : "\n");
+    });
+    return v;
+  }
+
   function start(kind, data, githubHref) {
     if (!forms[kind]) return;
     if (!session) return signIn(function () { start(kind, data, githubHref); }, githubHref);
@@ -243,11 +341,8 @@
     var el = e.target.closest && e.target.closest("[data-family]");
     if (!el) return;
     e.preventDefault();
-    start(el.getAttribute("data-family"), {
-      recipe: el.getAttribute("data-recipe"),
-      title: el.getAttribute("data-title"),
-      wish: el.getAttribute("data-wish"),
-      dish: el.getAttribute("data-dish")
-    }, el.getAttribute("href"));
+    var data = {};
+    Object.keys(el.dataset).forEach(function (k) { data[k] = el.dataset[k]; });
+    start(el.getAttribute("data-family"), data, el.getAttribute("href"));
   });
 })();
