@@ -339,7 +339,8 @@
 
   document.addEventListener("click", function (e) {
     var el = e.target.closest && e.target.closest("[data-family]");
-    if (!el) return;
+    // Unknown buttons (e.g. a newer page with an older script) just follow their link.
+    if (!el || !forms[el.getAttribute("data-family")]) return;
     e.preventDefault();
     var data = {};
     Object.keys(el.dataset).forEach(function (k) { data[k] = el.dataset[k]; });
