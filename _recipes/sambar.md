@@ -5,7 +5,10 @@ cook_time: "1 hour"
 total_time: "1 hour"
 tags: ["lentils", "vegetarian", "indian", "dal" ]
 added: 2026-12-08
-tried: false  # change to true once you've made it and liked it
+tried: true
+last_made: 2026-12-09
+last_made_by: "Simon"
+times_made: 1
 ---
 
 Sambar is very popular South Indian side - goes great with rice, dosa, idli, etc.
