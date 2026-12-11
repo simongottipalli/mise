@@ -56,6 +56,16 @@ last_made: 2026-11-29
 
 Only `title` is required. Leave out any line you don't need.
 
+**No photo?** If a recipe you wrote yourself has no `image`, the site looks for a
+photo of the dish on [Wikimedia Commons](https://commons.wikimedia.org) the next
+time it's published, saves it in the repo, and shows who took it and its licence
+under the photo. To stay clear of copyright and trademark problems it only uses
+photos that are public domain, CC0, CC BY or CC BY-SA, that Commons doesn't mark
+with any restriction (trademarks, logos, identifiable people), and whose file name
+doesn't point to a brand, packaging or a restaurant. Don't like the photo? Replace
+the `image` line with your own (and remove the `image_…` credit lines), or add
+`find_photo: false` to keep the recipe without a photo.
+
 Tags work best in this order: the course (`breakfast`, `main`, `side`, `dessert`, `snack`),
 the cuisine (`indian`, `italian`), the kind of dish (`pasta`, `curry`, `biryani`), and then
 what's in it (`chicken`, `pork`, `beef`, `fish`) or `vegetarian`. Recipes added from a link
@@ -66,7 +76,7 @@ get tags in this order automatically, and you can change them afterwards.
 Tap **✎ Write a recipe yourself** at the bottom of the home page (or **No link?
 Write the recipe yourself** in the "Add a recipe" form). Fill in what you have:
 a name, ingredients and steps one per line, and notes. A line ending in ":" (like
-"For the sauce:") starts a group of ingredients.
+"For the sauce:") starts a group of ingredients or a section of steps.
 
 - **Save draft** saves it even if it's half done. It shows up in the cookbook
   with a yellow **✎ Draft** label, and the **✎ Drafts** button on the home page
@@ -177,6 +187,7 @@ The issue gets a comment explaining why and stays open. Common reasons:
 | `scripts/import_recipe.py` | Downloads a recipe page and writes the markdown file |
 | `scripts/log_cook.py` | Records an "I made this" entry in the recipe file |
 | `scripts/localize_images.py` | Downloads any linked photos into the repo |
+| `scripts/find_photos.py` | Finds a freely licensed photo for hand-written recipes without one |
 | `scripts/wishlist.py` | Adds a dish to the wishlist (`_wishlist/`) |
 | `scripts/write_recipe.py` | Saves a recipe typed into "Write a recipe", as a draft or finished |
 | `.github/workflows/import-recipe.yml` | Runs the import when an issue with a link is opened |

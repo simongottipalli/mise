@@ -38,11 +38,13 @@ jobs:
         with:
           python-version: "3.12"
 
-      # Recipes added by hand may still link to photos on other websites.
+      # Recipes added by hand may still link to photos on other websites,
+      # or have no photo at all: find a freely licensed one on Wikimedia Commons.
       - name: Save linked photos into the repo
         run: |
           pip install --quiet pillow || echo "Pillow unavailable: photos saved without resizing"
           cd "$GITHUB_WORKSPACE" && python scripts/localize_images.py
+          python scripts/find_photos.py || echo "::warning::Photo search failed; trying again next build"
           if [ -n "$(git status --porcelain)" ]; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
