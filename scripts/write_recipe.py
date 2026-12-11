@@ -11,7 +11,7 @@ The "Write a recipe" form opens an issue titled "Write recipe: …"
     ### Tags              comma separated (optional)
     ### Description       a line or two above the ingredients (optional)
     ### Ingredients       one per line; a line ending in ":" starts a group
-    ### Instructions      one step per line
+    ### Instructions      one step per line; a line ending in ":" starts a section
     ### Notes             (optional)
     ### Status            "Draft …" or "Finished"
     ### Added by          (optional)
