@@ -18,7 +18,7 @@ body:
     id: instructions
     attributes:
       label: Instructions
-      description: One step per line.
+      description: One step per line. A line ending in ":" (like "For the sauce:") starts a section.
   - type: textarea
     id: notes
     attributes:
