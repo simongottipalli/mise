@@ -217,6 +217,9 @@ main { max-width: 760px; margin: 0 auto; padding: 0 20px 64px; }
   .recipe-hero { width: 100%; margin: 0; border-radius: var(--radius); }
 }
 
+.photo-credit { margin: 6px 0 0; font-size: 12px; color: var(--muted, #777); text-align: right; }
+.photo-credit a { color: inherit; }
+
 .recipe-header h1 { font-size: 32px; margin: 20px 0 10px; }
 
 /* "Tried & approved" seal */

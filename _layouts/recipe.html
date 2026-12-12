@@ -4,6 +4,9 @@ layout: default
 <article class="recipe">
   {% if page.image %}
   <img class="recipe-hero" src="{% if page.image contains '://' %}{{ page.image }}{% else %}{{ page.image | relative_url }}{% endif %}" alt="" loading="eager" referrerpolicy="no-referrer">
+  {% if page.image_credit or page.image_license %}
+  <p class="photo-credit">Photo{% if page.image_credit %}: {% if page.image_source %}<a href="{{ page.image_source }}" rel="noopener">{{ page.image_credit }}</a>{% else %}{{ page.image_credit }}{% endif %}{% endif %}{% if page.image_license %} · {% if page.image_license_url %}<a href="{{ page.image_license_url }}" rel="noopener license">{{ page.image_license }}</a>{% else %}{{ page.image_license }}{% endif %}{% endif %}{% if page.image_source contains 'wikimedia.org' %}, via Wikimedia Commons (resized){% endif %}</p>
+  {% endif %}
   {% endif %}
 
   <header class="recipe-header">
