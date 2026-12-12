@@ -15,7 +15,7 @@ from recipe_files import get_field  # noqa: E402
 
 
 def page(title, licence="CC BY-SA 4.0", width=2000, mime="image/jpeg", restrictions="",
-         artist='<a href="//commons.wikimedia.org/wiki/User:Cook">Jane Cook</a>', categories="Lasagna"):
+         artist='<a href="//commons.wikimedia.org/wiki/User:Cook">Jane Cook</a>', categories="Lasagna|Italian cuisine"):
     return {
         "title": f"File:{title}",
         "imageinfo": [{
@@ -55,6 +55,7 @@ class PickTests(unittest.TestCase):
             page("Lasagna tiny.jpg", width=300),
             page("Lasagna diagram.svg", mime="image/svg+xml"),
             page("Pizza.jpg", categories="Pizza"),          # not the dish
+            page("Lasagna the cat.jpg", categories="Cats named Lasagna"),  # not food
         ]
         self.assertIsNone(find_photos.pick(unsafe, "lasagna"))
         choice = find_photos.pick(unsafe + [page("Lasagne al forno.jpg", licence="Public domain", artist="")],
@@ -64,7 +65,14 @@ class PickTests(unittest.TestCase):
 
     def test_all_words_of_the_dish_must_match(self):
         self.assertIsNone(find_photos.pick([page("Chicken curry.jpg", categories="Curry")], "chilli chicken"))
-        self.assertIsNotNone(find_photos.pick([page("Chilli chicken.jpg", categories="")], "chilli chicken"))
+        self.assertIsNotNone(find_photos.pick([page("Chilli chicken.jpg", categories="Indo-Chinese cuisine")], "chilli chicken"))
+
+    def test_must_be_food(self):
+        deer = page("Sambar deer skeleton at MAV-USP.jpg", categories="Rusa unicolor skeletons|Museums")
+        dish = page("Sambar with idli.jpg", categories="Sambar (dish)|Cuisine of Tamil Nadu")
+        self.assertIsNone(find_photos.pick([deer], "sambar"))
+        self.assertEqual(find_photos.pick([deer, dish], "sambar")["source"],
+                         "https://commons.wikimedia.org/wiki/File:Sambar with idli.jpg")
 
     def test_search_terms(self):
         self.assertEqual(find_photos.search_terms("Chilli Chicken (Crispy Restaurant Style)"), ["chilli chicken"])
@@ -74,6 +82,9 @@ class PickTests(unittest.TestCase):
 
 class AddPhotoTests(unittest.TestCase):
     def setUp(self):
+        patcher = mock.patch.object(find_photos.time, "sleep")
+        patcher.start()
+        self.addCleanup(patcher.stop)
         self.tmp = tempfile.TemporaryDirectory()
         self.old = os.getcwd()
         os.chdir(self.tmp.name)
@@ -91,8 +102,9 @@ class AddPhotoTests(unittest.TestCase):
     def test_adds_photo_and_credit(self):
         path = self.recipe("lasagna", 'title: "Lasagna"\ndraft: true')
         with mock.patch.object(find_photos, "candidates", return_value=[page("Lasagna.jpg")]), \
-             mock.patch.object(find_photos, "save_image", return_value="/assets/images/recipes/lasagna.jpg"):
+             mock.patch.object(find_photos, "save_image", return_value="/assets/images/recipes/lasagna.jpg") as save:
             self.assertTrue(find_photos.add_photo(path))
+        self.assertEqual(save.call_args.kwargs["user_agent"], find_photos.USER_AGENT)
         text = path.read_text(encoding="utf-8")
         self.assertEqual(get_field(text, "image"), "/assets/images/recipes/lasagna.jpg")
         self.assertEqual(get_field(text, "image_credit"), "Jane Cook")

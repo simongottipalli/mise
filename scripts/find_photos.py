@@ -10,7 +10,8 @@ on top of that only these are used:
   "no derivatives" or fair-use files),
 - files with no extra restrictions (Commons marks trademarks, logos,
   identifiable people, etc. as "restrictions": those are skipped),
-- photos whose name doesn't suggest a brand, logo, label or packaging.
+- photos whose name doesn't suggest a brand, logo, label or packaging,
+- photos that Commons describes as food (so "Sambar" can't be a sambar deer).
 
 The photo is saved into the repo, and the author, licence and a link back are
 saved in the recipe (`image_credit`, `image_license`, `image_license_url`,
@@ -25,6 +26,7 @@ import html
 import json
 import re
 import sys
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -35,7 +37,8 @@ from recipe_files import get_field, save_image, set_field, yaml_value
 RECIPES = Path("_recipes")
 API = "https://commons.wikimedia.org/w/api.php"
 # Wikimedia asks automated clients for a descriptive User-Agent.
-USER_AGENT = "MiseCookbook/1.0 (recipe photo finder; https://github.com/)"
+# Wikimedia's robot policy wants bots to say they're bots (a browser User-Agent gets HTTP 429).
+USER_AGENT = "MiseCookbook/1.0 (recipe photo finder; self-hosted family cookbook) python-urllib"
 MIN_WIDTH = 800
 MAX_PER_RUN = 10  # keep each build quick; the rest are picked up next time
 
@@ -54,6 +57,13 @@ _AVOID = re.compile(
 _STOP = {"a", "an", "and", "the", "with", "of", "in", "on", "for", "style", "my", "mom's",
          "moms", "grandma's", "grandmas", "easy", "best", "quick", "homemade", "home", "made",
          "restaurant", "crispy", "simple", "classic", "recipe"}
+# The photo must be described as food: its categories or description need one of these.
+_FOOD = re.compile(
+    r"\b(foods?|dish(es)?|cuisine|meals?|cooking|cooked|recipes?|soups?|curr(y|ies)|stews?|"
+    r"pasta|noodles?|rice|breads?|desserts?|sweets?|snacks?|breakfast|lunch|dinner|salads?|"
+    r"sauces?|baked|fried|grilled|wraps?|sandwich(es)?|street food|vegetarian)\b",
+    re.IGNORECASE,
+)
 _MIMES = {"image/jpeg", "image/png", "image/webp"}
 
 
@@ -117,6 +127,8 @@ def pick(pages: list[dict], term: str) -> dict | None:
             continue
         if not wanted <= set(_words(about)):                  # every word of the dish must appear
             continue
+        if not _FOOD.search(about):                           # and it must be food
+            continue
         author = _plain(meta.get("Artist", "")) or "Unknown author"
         return {
             "url": info.get("thumburl") or info["url"],
@@ -131,6 +143,7 @@ def pick(pages: list[dict], term: str) -> dict | None:
 def find(title: str) -> dict | None:
     for term in search_terms(title):
         try:
+            time.sleep(1)  # be gentle with Wikimedia
             choice = pick(candidates(term), term)
         except (urllib.error.URLError, TimeoutError, ValueError, KeyError) as err:
             print(f"::warning::Couldn't search for a photo of {title}: {err}", file=sys.stderr)
@@ -154,7 +167,7 @@ def add_photo(path: Path) -> bool:
     if not choice:
         print(f"{path.name}: no free photo found for {title}")
         return False
-    local = save_image(choice["url"], path.stem)
+    local = save_image(choice["url"], path.stem, user_agent=USER_AGENT)
     if not local:
         return False
     text = set_field(text, "image", yaml_value(local))

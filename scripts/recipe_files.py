@@ -84,8 +84,8 @@ def form_fields(body: str) -> dict[str, str]:
 # Photos
 # --------------------------------------------------------------------------
 
-def _download(url: str, referer: str | None) -> tuple[bytes, str]:
-    headers = {"User-Agent": USER_AGENT, "Accept": "image/avif,image/webp,image/*,*/*;q=0.8"}
+def _download(url: str, referer: str | None, user_agent: str = USER_AGENT) -> tuple[bytes, str]:
+    headers = {"User-Agent": user_agent, "Accept": "image/avif,image/webp,image/*,*/*;q=0.8"}
     if referer:
         headers["Referer"] = referer
     request = urllib.request.Request(url, headers=headers)
@@ -102,14 +102,15 @@ def _free_path(folder: Path, stem: str, ext: str) -> Path:
     return path
 
 
-def save_image(url: str, stem: str, referer: str | None = None, folder: Path = IMAGE_DIR) -> str | None:
+def save_image(url: str, stem: str, referer: str | None = None, folder: Path = IMAGE_DIR,
+               user_agent: str = USER_AGENT) -> str | None:
     """Download a photo into the repo, shrunk to a sensible size.
 
     Returns the site path (e.g. "/assets/images/recipes/poha.jpg"),
     or None if the photo couldn't be downloaded.
     """
     try:
-        data, content_type = _download(url, referer)
+        data, content_type = _download(url, referer, user_agent)
     except (urllib.error.URLError, TimeoutError, ValueError) as err:
         print(f"::warning::Couldn't download photo {url}: {err}", file=sys.stderr)
         return None
