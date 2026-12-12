@@ -2,7 +2,9 @@
 added_by: "Simon"
 added: 2026-12-11
 title: "Lasagna"
-draft: true
+servings: "4"
+total_time: "1 hour"
+tags: ["lasagna", "italian", "meat"]
 ---
 
 ## Ingredients
@@ -22,6 +24,8 @@ draft: true
 
 ## Instructions
 
+### Meat sauce
+
 1. Warm oil and fry garlic for a minute
 1. Add onion and fry for 2-3 minutes in medium-high heat
 1. Add ginger-garlic paste and fry until raw smell is gone
@@ -29,5 +33,16 @@ draft: true
 1. Add all the vegetables and let fry well
 1. Mix salt, pepper and herbs
 1. Mix crushed tomatoes and cook well
+
+### White sauce
+
+1. TODO
+
+### Lasagna
+
+1. Preheat oven to 180 degrees top-bottom heat
+1. Stack the layers: meat sauce, lasagna noodles, béchamel, meat sauce, lasagna, béchamel, etc. with béchamel as the top layer
+1. Grate parmesan on the top
+1. Bake for 30 minutes at 180 degrees
 
 ## Notes
