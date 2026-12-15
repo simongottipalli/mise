@@ -30,3 +30,7 @@ times_made: 1
 1. In a separate pot, boil some water and cook the pasta as per the instructions on the pack.
 1. Add some of the pasta water to the sauce.
 1. Optional: stir the spinach into the sauce until it wilts, and add the bacon back in.
+
+## Notes
+
+Serve with pesto, oregano, chili flakes, basil
