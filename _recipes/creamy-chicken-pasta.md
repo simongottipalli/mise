@@ -25,11 +25,11 @@ times_made: 1
 ## Instructions
 
 1. Optional: fry the bacon until crispy, then set it aside.
-1. Fry the chicken strips, mushrooms, garlic, onion and paprika. Add salt and pepper.
-1. Add 2-3 teaspoons of sour cream or 4-5 tablespoons of heavy cream.
-1. In a separate pot, boil some water and cook the pasta as per the instructions on the pack.
-1. Add some of the pasta water to the sauce.
-1. Optional: stir the spinach into the sauce until it wilts, and add the bacon back in.
+2. Fry the chicken strips, mushrooms, garlic, onion and paprika. Add salt and pepper.
+3. Add 2-3 teaspoons of sour cream or 4-5 tablespoons of heavy cream.
+4. In a separate pot, boil some water and cook the pasta as per the instructions on the pack.
+5. Add some of the pasta water to the sauce.
+6. Optional: stir the spinach into the sauce until it wilts, and add the bacon back in.
 
 ## Notes
 
