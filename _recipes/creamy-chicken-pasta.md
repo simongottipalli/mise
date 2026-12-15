@@ -3,6 +3,9 @@ added_by: "Simon"
 added: 2026-12-14
 title: "Creamy chicken pasta"
 tags: ["main", "italian", "pasta", "chicken"]
+last_made: 2026-12-14
+last_made_by: "Simon"
+times_made: 1
 ---
 
 ## Ingredients
