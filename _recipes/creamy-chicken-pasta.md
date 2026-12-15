@@ -22,20 +22,23 @@ image_source: "https://commons.wikimedia.org/wiki/File:Crispy_Chicken_%26_Creamy
 - 1 paprika
 - salt
 - pepper
-- 2-3 tsp sour cream or 4-5 tbsp heavy cream
-- pasta
+- butter
+- 4 tsp sour cream or up to 150 ml heavy cream
+- pasta (most kinds work)
 - spinach (optional)
 - bacon (optional)
 
 ## Instructions
 
 1. Optional: fry the bacon until crispy, then set it aside.
-2. Fry the chicken strips, mushrooms, garlic, onion and paprika. Add salt and pepper.
-3. Add 2-3 teaspoons of sour cream or 4-5 tablespoons of heavy cream.
+2. Melt some butter in the pan and fry the chicken strips, mushrooms, garlic, onion and paprika. Add salt and pepper.
+3. Add 4 teaspoons of sour cream or up to 150 ml of heavy cream.
 4. In a separate pot, boil some water and cook the pasta as per the instructions on the pack.
 5. Add some of the pasta water to the sauce.
 6. Optional: stir the spinach into the sauce until it wilts, and add the bacon back in.
 
 ## Notes
+
+This recipe works with most kinds of pasta.
 
 Serve with pesto, oregano, chili flakes, basil
