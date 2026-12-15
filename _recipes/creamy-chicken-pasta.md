@@ -6,6 +6,11 @@ tags: ["main", "italian", "pasta", "chicken"]
 last_made: 2026-12-14
 last_made_by: "Simon"
 times_made: 1
+image: "/assets/images/recipes/creamy-chicken-pasta.jpg"
+image_credit: "Sannidhishetty"
+image_license: "CC BY-SA 4.0"
+image_license_url: "https://creativecommons.org/licenses/by-sa/4.0"
+image_source: "https://commons.wikimedia.org/wiki/File:Crispy_Chicken_%26_Creamy_Greens_Penne.jpg"
 ---
 
 ## Ingredients
