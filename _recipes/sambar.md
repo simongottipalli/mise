@@ -16,7 +16,7 @@ Sambar is very popular South Indian side - goes great with rice, dosa, idli, etc
 ## Ingredients
 
 - 200 g toor dal (split pigeon pea)
-- 500 ml water
+- 750 ml water
 - 2 teaspoons mustard seeds
 - 2 teaspoons cumin seeds
 - 4-5 dried red chillis
@@ -35,7 +35,7 @@ Sambar is very popular South Indian side - goes great with rice, dosa, idli, etc
 ### Preparation
 
 1. Wash toor dal thoroughly
-2. Add 480 ml of water and bring dal to boil
+2. Add 500 ml of water and bring dal to boil
 3. Steam toor dal for a good 20 minutes. Alternatively simmer for about 30-45 minutes until dal is very soft
 
 ### Make the tadka
@@ -48,7 +48,7 @@ Sambar is very popular South Indian side - goes great with rice, dosa, idli, etc
 ### How to Make sambar
 
 1. Dice all the vegetables
-2. Add 240 to 480 ml of water to the same pot as the dal
+2. Add 250 ml of water to the same pot as the dal
 3. Add all the diced vegetables  - onions, carrots, ladyfingers, etc.
 4. Add some more salt proportionate to the amount of vegetables and water
 5. Add homemade chilli mix or sambar powder
