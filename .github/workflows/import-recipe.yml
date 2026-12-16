@@ -45,9 +45,10 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Install the photo resizer
+      - name: Install the photo resizer and browser-like downloader
         run: |
           pip install --quiet pillow || echo "Pillow unavailable, photos saved without resizing"
+          pip install --quiet curl_cffi || echo "curl_cffi unavailable, sites that block scripts may fail"
 
       - name: Convert the recipe page to markdown
         id: convert

@@ -72,3 +72,105 @@ class ConverterTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class FetchFallbackTests(unittest.TestCase):
+    """fetch_recipe tries the next way to download when a site blocks us."""
+
+    RECIPE_PAGE = (FIXTURES / "string_instructions.html").read_text(encoding="utf-8")
+    NO_RECIPE = (FIXTURES / "no_recipe.html").read_text(encoding="utf-8")
+
+    def run_with(self, *results):
+        calls = []
+
+        def make(name, result):
+            def fetcher(url):
+                calls.append((name, url))
+                if isinstance(result, Exception):
+                    raise result
+                return result
+            return fetcher
+
+        fetchers = [(f"way {i}", make(f"way {i}", r)) for i, r in enumerate(results)]
+        # The first fetcher stands in for fetch_direct, which decides whether to go on.
+        original_direct, original_fetchers = ir.fetch_direct, ir.FETCHERS
+        ir.fetch_direct = fetchers[0][1]
+        ir.FETCHERS = fetchers
+        try:
+            return ir.fetch_recipe("https://example.com/r/#wprm-recipe-container-1"), calls
+        finally:
+            ir.fetch_direct, ir.FETCHERS = original_direct, original_fetchers
+
+    def test_direct_success_tries_nothing_else(self):
+        (recipe, _), calls = self.run_with(self.RECIPE_PAGE, AssertionError("not called"))
+        self.assertEqual(recipe["name"], "Skillingsboller (Norske kanelboller)")
+        self.assertEqual(calls, [("way 0", "https://example.com/r/")])  # fragment dropped
+
+    def test_blocked_falls_back(self):
+        (recipe, _), calls = self.run_with(ir.FetchError("error 403", blocked=True),
+                                           ir.FetchError("error 403", blocked=True),
+                                           self.RECIPE_PAGE)
+        self.assertEqual(len(calls), 3)
+        self.assertIn("Skillingsboller", recipe["name"])
+
+    def test_challenge_page_without_recipe_falls_back(self):
+        (recipe, _), calls = self.run_with(self.NO_RECIPE, self.RECIPE_PAGE)
+        self.assertEqual(len(calls), 2)
+
+    def test_missing_page_is_not_retried(self):
+        with self.assertRaises(ir.RecipeError) as ctx:
+            self.run_with(ir.FetchError("error 404"), AssertionError("not called"))
+        self.assertIn("error 404", str(ctx.exception))
+
+    def test_all_blocked_lists_every_attempt(self):
+        with self.assertRaises(ir.RecipeError) as ctx:
+            self.run_with(ir.FetchError("error 403", blocked=True),
+                          ir.FetchError("error 403", blocked=True),
+                          ir.FetchError("error 404"))
+        message = str(ctx.exception)
+        self.assertIn("way 0 (error 403), way 1 (error 403) and way 2 (error 404)", message)
+        self.assertIn("by hand", message)
+
+    def test_no_recipe_anywhere(self):
+        with self.assertRaises(ir.RecipeError) as ctx:
+            self.run_with(self.NO_RECIPE, self.NO_RECIPE, self.NO_RECIPE)
+        self.assertIn("no schema.org Recipe", str(ctx.exception))
+
+
+class ArchiveRetryTests(unittest.TestCase):
+    def setUp(self):
+        self.original = ir.fetch_direct, ir.ARCHIVE_RETRY_WAITS
+        ir.ARCHIVE_RETRY_WAITS = (0, 0)
+
+    def tearDown(self):
+        ir.fetch_direct, ir.ARCHIVE_RETRY_WAITS = self.original
+
+    def answers(self, *results):
+        calls = []
+
+        def fake(url):
+            result = results[len(calls)]
+            calls.append(url)
+            if isinstance(result, Exception):
+                raise result
+            return result
+        ir.fetch_direct = fake
+        return calls
+
+    def test_retries_when_refused(self):
+        calls = self.answers(ir.FetchError("refused", unreachable=True),
+                             ir.FetchError("error 429", blocked=True), "<html>ok</html>")
+        self.assertEqual(ir.fetch_archived("https://example.com/r"), "<html>ok</html>")
+        self.assertEqual(calls, ["https://web.archive.org/web/2id_/https://example.com/r"] * 3)
+
+    def test_gives_up_after_retries(self):
+        calls = self.answers(*[ir.FetchError("refused", unreachable=True)] * 3)
+        with self.assertRaises(ir.FetchError):
+            ir.fetch_archived("https://example.com/r")
+        self.assertEqual(len(calls), 3)
+
+    def test_not_archived_is_not_retried(self):
+        calls = self.answers(ir.FetchError("error 404"))
+        with self.assertRaises(ir.FetchError):
+            ir.fetch_archived("https://example.com/r")
+        self.assertEqual(len(calls), 1)

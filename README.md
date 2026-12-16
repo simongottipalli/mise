@@ -186,7 +186,9 @@ folder and point `image:` at it, like `image: "/assets/images/recipes/waffles.jp
 
 The issue gets a comment explaining why and stays open. Common reasons:
 
-- **The site blocks automated downloads** (error 403). Add the recipe by hand.
+- **The site blocks automated downloads** (error 403). The importer then tries
+  again looking like Chrome, and then the Internet Archive's saved copy of the
+  page. If all three fail (the comment lists each), add the recipe by hand.
 - **The page has no recipe data.** The importer reads the hidden schema.org
   "Recipe" data that most recipe sites include. Pages without it, like a recipe
   inside a blog post with no recipe card, need to be added by hand.
