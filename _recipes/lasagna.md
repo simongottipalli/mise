@@ -5,6 +5,11 @@ title: "Lasagna"
 servings: "4"
 total_time: "1 hour"
 tags: ["lasagna", "italian", "meat"]
+image: "/assets/images/recipes/lasagna.jpg"
+image_credit: "Breville USA"
+image_license: "CC BY 2.0"
+image_license_url: "https://creativecommons.org/licenses/by/2.0"
+image_source: "https://commons.wikimedia.org/wiki/File:Meaty_Lasagna_8of8_(8736299782).jpg"
 ---
 
 ## Ingredients
