@@ -16,7 +16,7 @@ Sambar is very popular South Indian side - goes great with rice, dosa, idli, etc
 ## Ingredients
 
 - 200 g toor dal (split pigeon pea)
-- 720 ml water
+- 500 ml water
 - 2 teaspoons mustard seeds
 - 2 teaspoons cumin seeds
 - 4-5 dried red chillis
