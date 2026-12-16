@@ -23,6 +23,7 @@ import json
 import os
 import re
 import sys
+import time
 import unicodedata
 import urllib.request
 from html.parser import HTMLParser
@@ -46,9 +47,10 @@ class RecipeError(Exception):
 class FetchError(Exception):
     """One way of downloading a page failed; blocked=True means the site refused us."""
 
-    def __init__(self, message: str, blocked: bool = False) -> None:
+    def __init__(self, message: str, blocked: bool = False, unreachable: bool = False) -> None:
         super().__init__(message)
         self.blocked = blocked
+        self.unreachable = unreachable
 
 
 # --------------------------------------------------------------------------
@@ -90,7 +92,8 @@ def fetch_direct(url: str) -> str:
     except urllib.error.HTTPError as err:
         raise FetchError(f"error {err.code}", blocked=err.code in BLOCKED_CODES) from err
     except (urllib.error.URLError, TimeoutError) as err:
-        raise FetchError(f"couldn't reach the website ({getattr(err, 'reason', err)})") from err
+        raise FetchError(f"couldn't reach the website ({getattr(err, 'reason', err)})",
+                         unreachable=True) from err
     return raw.decode(charset, errors="replace")
 
 
@@ -113,9 +116,25 @@ def fetch_as_browser(url: str) -> str:
     return response.text
 
 
+ARCHIVE_RETRY_WAITS = (10, 30)  # seconds; the Archive refuses bursts of requests
+
+
 def fetch_archived(url: str) -> str:
-    """The Internet Archive's newest saved copy of the page."""
-    return fetch_direct(ARCHIVE_URL.format(url=url))
+    """The Internet Archive's newest saved copy of the page.
+
+    The Archive turns away quick repeat requests (connection refused, 429),
+    so wait and try again a couple of times before giving up.
+    """
+    for wait in (*ARCHIVE_RETRY_WAITS, None):
+        try:
+            return fetch_direct(ARCHIVE_URL.format(url=url))
+        except FetchError as err:
+            if wait is None or not (err.blocked or err.unreachable):
+                raise
+            print(f"::warning::The Internet Archive said no ({err}); trying again in {wait} s",
+                  file=sys.stderr)
+            time.sleep(wait)
+    raise AssertionError("unreachable")
 
 
 FETCHERS = [

@@ -6,6 +6,7 @@ import io
 import json
 import re
 import sys
+import time
 import urllib.error
 import urllib.request
 from pathlib import Path
@@ -84,6 +85,9 @@ def form_fields(body: str) -> dict[str, str]:
 # Photos
 # --------------------------------------------------------------------------
 
+ARCHIVE_RETRY_WAITS = (10, 30)  # seconds
+
+
 def _download(url: str, referer: str | None, user_agent: str = USER_AGENT) -> tuple[bytes, str]:
     """Download a photo; if the site blocks scripts, try as a browser, then the archive."""
     headers = {"User-Agent": user_agent, "Accept": "image/avif,image/webp,image/*,*/*;q=0.8"}
@@ -108,11 +112,18 @@ def _download(url: str, referer: str | None, user_agent: str = USER_AGENT) -> tu
         pass
     archived = urllib.request.Request(f"https://web.archive.org/web/2im_/{url}",
                                       headers={"User-Agent": user_agent})
-    try:
-        with urllib.request.urlopen(archived, timeout=30) as response:
-            return response.read(), (response.headers.get_content_type() or "")
-    except urllib.error.URLError:
-        raise first_error from None
+    for wait in (*ARCHIVE_RETRY_WAITS, None):  # the Archive refuses bursts of requests
+        try:
+            with urllib.request.urlopen(archived, timeout=30) as response:
+                return response.read(), (response.headers.get_content_type() or "")
+        except urllib.error.HTTPError as err:
+            if wait is None or err.code not in (429, 503):
+                raise first_error from None
+        except (urllib.error.URLError, TimeoutError):
+            if wait is None:
+                raise first_error from None
+        time.sleep(wait)
+    raise first_error
 
 
 def _free_path(folder: Path, stem: str, ext: str) -> Path:

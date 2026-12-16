@@ -32,9 +32,9 @@ jobs:
         run: |
           out="$RUNNER_TEMP/recipes"
           mkdir -p "$out"
-          curl -s -o /dev/null -w "Archive availability API: %{http_code}\n" "https://archive.org/wayback/available?url=simplejoy.com/hamburger-seasoning/" || true
-          curl -s "https://archive.org/wayback/available?url=simplejoy.com/hamburger-seasoning/"; echo
           for url in \
+            "https://jenniferskitchen.com/healthy-no-oil-baked-fries/#wprm-recipe-container-39367" \
+            "https://www.allrecipes.com/recipe/229310/best-baked-french-fries/" \
             "https://www.simplejoy.com/hamburger-seasoning/"; do
             echo "::group::$url"
             python scripts/import_recipe.py "$url" --out "$out" && echo "RESULT OK $url" || echo "RESULT FAILED $url"

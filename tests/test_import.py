@@ -135,3 +135,42 @@ class FetchFallbackTests(unittest.TestCase):
         with self.assertRaises(ir.RecipeError) as ctx:
             self.run_with(self.NO_RECIPE, self.NO_RECIPE, self.NO_RECIPE)
         self.assertIn("no schema.org Recipe", str(ctx.exception))
+
+
+class ArchiveRetryTests(unittest.TestCase):
+    def setUp(self):
+        self.original = ir.fetch_direct, ir.ARCHIVE_RETRY_WAITS
+        ir.ARCHIVE_RETRY_WAITS = (0, 0)
+
+    def tearDown(self):
+        ir.fetch_direct, ir.ARCHIVE_RETRY_WAITS = self.original
+
+    def answers(self, *results):
+        calls = []
+
+        def fake(url):
+            result = results[len(calls)]
+            calls.append(url)
+            if isinstance(result, Exception):
+                raise result
+            return result
+        ir.fetch_direct = fake
+        return calls
+
+    def test_retries_when_refused(self):
+        calls = self.answers(ir.FetchError("refused", unreachable=True),
+                             ir.FetchError("error 429", blocked=True), "<html>ok</html>")
+        self.assertEqual(ir.fetch_archived("https://example.com/r"), "<html>ok</html>")
+        self.assertEqual(calls, ["https://web.archive.org/web/2id_/https://example.com/r"] * 3)
+
+    def test_gives_up_after_retries(self):
+        calls = self.answers(*[ir.FetchError("refused", unreachable=True)] * 3)
+        with self.assertRaises(ir.FetchError):
+            ir.fetch_archived("https://example.com/r")
+        self.assertEqual(len(calls), 3)
+
+    def test_not_archived_is_not_retried(self):
+        calls = self.answers(ir.FetchError("error 404"))
+        with self.assertRaises(ir.FetchError):
+            ir.fetch_archived("https://example.com/r")
+        self.assertEqual(len(calls), 1)
