@@ -43,6 +43,14 @@ class RecipeError(Exception):
     """Raised with a message that is safe to show to the user."""
 
 
+class FetchError(Exception):
+    """One way of downloading a page failed; blocked=True means the site refused us."""
+
+    def __init__(self, message: str, blocked: bool = False) -> None:
+        super().__init__(message)
+        self.blocked = blocked
+
+
 # --------------------------------------------------------------------------
 # Fetching and finding the recipe data
 # --------------------------------------------------------------------------
@@ -56,16 +64,23 @@ def find_url(*texts: str | None) -> str:
     raise RecipeError("I couldn't find a link (starting with http) in the issue.")
 
 
-def fetch(url: str) -> str:
-    request = urllib.request.Request(
-        url,
-        headers={
-            "User-Agent": USER_AGENT,
-            "Accept": "text/html,application/xhtml+xml",
-            "Accept-Language": "en,nb;q=0.8,*;q=0.5",
-            "Accept-Encoding": "gzip",
-        },
-    )
+# Answers that mean "this site blocks scripts", worth retrying another way.
+BLOCKED_CODES = {401, 403, 406, 429, 451, 503}
+ARCHIVE_URL = "https://web.archive.org/web/2id_/{url}"  # newest saved copy, unchanged
+
+
+def _headers() -> dict:
+    return {
+        "User-Agent": USER_AGENT,
+        "Accept": "text/html,application/xhtml+xml",
+        "Accept-Language": "en,nb;q=0.8,*;q=0.5",
+        "Accept-Encoding": "gzip",
+    }
+
+
+def fetch_direct(url: str) -> str:
+    """Plain download with Python's standard library."""
+    request = urllib.request.Request(url, headers=_headers())
     try:
         with urllib.request.urlopen(request, timeout=30) as response:
             raw = response.read()
@@ -73,13 +88,79 @@ def fetch(url: str) -> str:
                 raw = gzip.decompress(raw)
             charset = response.headers.get_content_charset() or "utf-8"
     except urllib.error.HTTPError as err:
-        raise RecipeError(
-            f"The website answered with error {err.code}. Some sites block "
-            "automated downloads; you can add this one by hand instead."
-        ) from err
-    except urllib.error.URLError as err:
-        raise RecipeError(f"Couldn't reach the website ({err.reason}).") from err
+        raise FetchError(f"error {err.code}", blocked=err.code in BLOCKED_CODES) from err
+    except (urllib.error.URLError, TimeoutError) as err:
+        raise FetchError(f"couldn't reach the website ({getattr(err, 'reason', err)})") from err
     return raw.decode(charset, errors="replace")
+
+
+def fetch_as_browser(url: str) -> str:
+    """Download the way Chrome does, so the connection itself looks like a browser.
+
+    Many sites (often behind Cloudflare) refuse scripts by the shape of the
+    connection, not the User-Agent. curl_cffi copies Chrome's; it's optional.
+    """
+    try:
+        from curl_cffi import requests as browser
+    except ImportError as err:
+        raise FetchError("browser download not installed (pip install curl_cffi)") from err
+    try:
+        response = browser.get(url, impersonate="chrome", timeout=30)
+    except Exception as err:  # curl_cffi raises its own error types
+        raise FetchError(f"browser download failed ({err})") from err
+    if response.status_code >= 400:
+        raise FetchError(f"error {response.status_code}", blocked=response.status_code in BLOCKED_CODES)
+    return response.text
+
+
+def fetch_archived(url: str) -> str:
+    """The Internet Archive's newest saved copy of the page."""
+    return fetch_direct(ARCHIVE_URL.format(url=url))
+
+
+FETCHERS = [
+    ("the website", fetch_direct),
+    ("the website as a browser", fetch_as_browser),
+    ("the Internet Archive's copy", fetch_archived),
+]
+
+
+def fetch_recipe(url: str) -> tuple[dict, dict]:
+    """Download the page and find its recipe, trying the next way when one fails.
+
+    The other ways are only tried when the site blocked us or the page had
+    no recipe data (a "checking your browser" page, for instance); a page
+    that doesn't exist won't be in the archive either.
+    """
+    url = url.split("#", 1)[0]
+    tried = []
+    for name, fetcher in FETCHERS:
+        try:
+            page = fetcher(url)
+            recipe, meta = find_recipe(page)
+        except FetchError as err:
+            tried.append(f"{name} ({err})")
+            print(f"::warning::{name}: {err}", file=sys.stderr)
+            if fetcher is fetch_direct and not err.blocked:
+                break
+            continue
+        except RecipeError:
+            tried.append(f"{name} (no recipe data on the page)")
+            print(f"::warning::{name}: no recipe data on the page", file=sys.stderr)
+            continue
+        if fetcher is not fetch_direct:
+            print(f"Got the recipe from {name}")
+        return recipe, meta
+    if tried and all(t.endswith("(no recipe data on the page)") for t in tried):
+        raise RecipeError(
+            "This page doesn't include recipe data that I can read "
+            "(no schema.org Recipe found). You can add it by hand instead."
+        )
+    raise RecipeError(
+        "I couldn't download this recipe. I tried "
+        + (", ".join(tried[:-1]) + " and " + tried[-1] if len(tried) > 1 else tried[0])
+        + ". Some sites block automated downloads; you can add this one by hand instead."
+    )
 
 
 class _JsonLdCollector(HTMLParser):
@@ -493,9 +574,9 @@ def main(argv: list[str] | None = None) -> int:
                 raise RecipeError(f"This recipe is already in the cookbook: `{existing.as_posix()}`")
 
         if page is None:
-            page = fetch(url)
-
-        recipe, meta = find_recipe(page)
+            recipe, meta = fetch_recipe(url)
+        else:
+            recipe, meta = find_recipe(page)
         today = dt.date.fromisoformat(args.date) if args.date else dt.date.today()
         title, markdown = to_markdown(recipe, url, meta, today)
         path = unique_path(out, slugify(title))

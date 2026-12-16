@@ -44,6 +44,7 @@ jobs:
       - name: Save linked photos and convert measurements
         run: |
           pip install --quiet pillow || echo "Pillow unavailable: photos saved without resizing"
+          pip install --quiet curl_cffi || echo "curl_cffi unavailable: some photos may not download"
           cd "$GITHUB_WORKSPACE" && python scripts/localize_images.py
           python scripts/find_photos.py || echo "::warning::Photo search failed; trying again next build"
           python scripts/metric.py _recipes/*.md || echo "::warning::Metric conversion failed"

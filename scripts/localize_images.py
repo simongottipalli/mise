@@ -17,10 +17,10 @@ from recipe_files import get_field, save_image, set_field, yaml_value
 
 def photo_from_source(source: str) -> str | None:
     """Find the photo URL on the original recipe page."""
-    from import_recipe import RecipeError, fetch, find_recipe, first_image
+    from import_recipe import RecipeError, fetch_recipe, first_image
 
     try:
-        recipe, meta = find_recipe(fetch(source))
+        recipe, meta = fetch_recipe(source)
     except RecipeError as err:
         print(f"::warning::Couldn't re-read {source}: {err}", file=sys.stderr)
         return None

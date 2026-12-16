@@ -85,12 +85,34 @@ def form_fields(body: str) -> dict[str, str]:
 # --------------------------------------------------------------------------
 
 def _download(url: str, referer: str | None, user_agent: str = USER_AGENT) -> tuple[bytes, str]:
+    """Download a photo; if the site blocks scripts, try as a browser, then the archive."""
     headers = {"User-Agent": user_agent, "Accept": "image/avif,image/webp,image/*,*/*;q=0.8"}
     if referer:
         headers["Referer"] = referer
     request = urllib.request.Request(url, headers=headers)
-    with urllib.request.urlopen(request, timeout=30) as response:
-        return response.read(), (response.headers.get_content_type() or "")
+    try:
+        with urllib.request.urlopen(request, timeout=30) as response:
+            return response.read(), (response.headers.get_content_type() or "")
+    except urllib.error.HTTPError as err:
+        if err.code not in (401, 403, 406, 429, 451, 503):
+            raise
+        first_error = err
+    try:
+        from curl_cffi import requests as browser
+
+        response = browser.get(url, impersonate="chrome", timeout=30,
+                               headers={"Referer": referer} if referer else None)
+        if response.status_code < 400:
+            return response.content, response.headers.get("content-type", "").split(";")[0]
+    except Exception:  # curl_cffi missing or failed: try the archive
+        pass
+    archived = urllib.request.Request(f"https://web.archive.org/web/2im_/{url}",
+                                      headers={"User-Agent": user_agent})
+    try:
+        with urllib.request.urlopen(archived, timeout=30) as response:
+            return response.read(), (response.headers.get_content_type() or "")
+    except urllib.error.URLError:
+        raise first_error from None
 
 
 def _free_path(folder: Path, stem: str, ext: str) -> Path:
