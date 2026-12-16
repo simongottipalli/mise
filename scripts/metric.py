@@ -85,6 +85,7 @@ CUP_WEIGHTS = [
     (r"carrots?", 130),
     (r"potato(?:es)?", 150),
     (r"peas", 145),
+    (r"(?:sweet ?)?corn", 150),  # kernels, frozen or tinned and drained
     (r"mix(?:ed)? veg(?:etables|gies)?|veggies", 140),
     (r"mushrooms", 70),
     (r"spinach", 30),

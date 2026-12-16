@@ -41,6 +41,8 @@ class ToMetricTest(unittest.TestCase):
             ("½ cup ghee", "110 g ghee"),
             ("½ cup sour cream", "120 g sour cream"),
             ("2 cups ricotta", "490 g ricotta"),
+            ("½ cup frozen corn kernels", "75 g frozen corn kernels"),
+            ("1 tbsp cornstarch", "1 tbsp cornstarch"),
         ])
 
     def test_spoons_stay(self):

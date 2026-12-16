@@ -30,7 +30,7 @@ The Best Classic Shepherd's Pie - AKA Shepards Pie or Cottage Pie. Ground Beef (
 - 2 tablespoons tomato paste
 - 240 ml beef broth
 - 130 g frozen mixed peas & carrots*
-- 120 ml frozen corn kernels
+- 75 g frozen corn kernels
 - 680 to 910 g russet potatoes (-about 2 large potatoes peeled and cut into 2.5 cm cubes)
 - 8 tablespoons unsalted butter (-1 stick)
 - 40 ml whole milk and 40 ml single cream (or 80 ml whole milk; the original uses US half & half)
