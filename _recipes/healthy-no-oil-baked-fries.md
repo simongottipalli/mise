@@ -1,7 +1,7 @@
 ---
-title: "Healthy, No-Oil, Baked Fries"
-source: "https://jenniferskitchen.com/healthy-no-oil-baked-fries/#wprm-recipe-container-39367"
-author: "All recipes on jenniferskitchen.com are property of jennifer's kitchen and cannot be republished without written permission."
+title: "Potato Fries"
+source: ""
+author: ""
 image: "/assets/images/recipes/healthy-no-oil-baked-fries.jpg"
 servings: "4 servings"
 prep_time: "15 min"
@@ -12,8 +12,6 @@ added: 2026-12-16
 tried: false  # change to true once you've made it and liked it
 added_by: "Simon"
 ---
-
-A healthy version of everyone’s favorite.
 
 ## Ingredients
 
