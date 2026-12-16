@@ -6,15 +6,17 @@
     "cubed to ½ inch"              -> "cubed to 1 cm"
     "at 390F or 200C"              -> "at 200 °C"
 
-Teaspoons and tablespoons are kept as they are. Cups become millilitres (a
-US cup is 240 ml): turning a cup of rice into grams depends on the ingredient,
-so that's left for a person to decide.
+Teaspoons and tablespoons are kept as they are. A cup of something solid
+(rice, sugar, flour, chopped onion…) becomes grams, using the weight of a cup
+of that ingredient in CUP_WEIGHTS. Liquids, and anything not in the table,
+become millilitres (a US cup is 240 ml).
 
 Run `python3 scripts/metric.py _recipes/*.md` to convert recipe files in place.
 """
 
 from __future__ import annotations
 
+import math
 import re
 import sys
 from pathlib import Path
@@ -42,6 +44,69 @@ _UNITS = [
     (r"sticks?(?:\s+of)?(?=\s+butter)", "g", 113),
     (r"inch(?:es)?\b|in\.(?=\s)", "cm", 2.54),
 ]
+
+# Grams in one US cup. More specific names come first: the first match wins.
+CUP_WEIGHTS = [
+    (r"desiccated coconut|coconut flakes|dried coconut", 85),
+    (r"coconut", 80),  # fresh, grated
+    (r"fried onions?|crispy onions?", 50),
+    (r"onions?|shallots?", 160),
+    (r"brown sugar", 210),
+    (r"powdered sugar|icing sugar|confectioners'? sugar", 120),
+    (r"sugar|jaggery", 200),
+    (r"bread flour", 130),
+    (r"whole ?wheat flour|atta", 120),
+    (r"besan|gram flour|chickpea flour", 90),
+    (r"rice flour", 160),
+    (r"corn ?starch|corn ?flour", 125),
+    (r"flour|maida", 125),
+    (r"cocoa", 85),
+    (r"oats", 90),
+    (r"quinoa", 170),
+    (r"couscous", 180),
+    (r"poha|beaten rice|flattened rice|rice flakes", 100),
+    (r"rice", 190),
+    (r"suji|sooji|rava|semolina", 170),
+    (r"dal|lentils?|chickpeas|chana|rajma|kidney beans", 200),
+    (r"ghee", 220),
+    (r"butter(?!milk)", 225),
+    (r"yog(?:h)?urt|curd|sour cream|cream cheese", 245),
+    (r"honey|maple syrup", 340),
+    (r"parmesan|grated cheese|cheese", 100),
+    (r"peanuts", 145),
+    (r"almonds|cashews?|pistachios|nuts", 140),
+    (r"walnuts|pecans", 110),
+    (r"raisins|sultanas", 150),
+    (r"chocolate chips", 170),
+    (r"panko", 60),
+    (r"bread ?crumbs", 110),
+    (r"bell peppers?|capsicum", 150),
+    (r"tomato(?:es)?(?! (?:sauce|puree|paste|ketchup))", 180),
+    (r"carrots?", 130),
+    (r"potato(?:es)?", 150),
+    (r"peas", 145),
+    (r"mix(?:ed)? veg(?:etables|gies)?|veggies", 140),
+    (r"mushrooms", 70),
+    (r"spinach", 30),
+    (r"coriander|cilantro|parsley", 16),
+    (r"mint|basil", 20),
+]
+# Pourable things stay in millilitres even if the table would match ("coconut milk").
+_LIQUIDS = (r"water|milk|oil|juice|stock|broth|vinegar|wine|sauce|syrup|ketchup|puree"
+            r"|(?<!sour )cream(?! cheese)")
+
+
+def _grams_per_cup(after: str) -> float | None:
+    """The weight of a cup of the ingredient named right after the amount."""
+    name = re.split(r"[,;(.]| and | or ", after, maxsplit=1)[0]
+    name = " ".join(re.sub(r"^\s*of\b", "", name).split()[:5]).lower()
+    if not name or re.search(rf"\b(?:{_LIQUIDS})\b", name):
+        return None
+    for pattern, grams in CUP_WEIGHTS:
+        if re.search(rf"\b(?:{pattern})\b", name):
+            return grams
+    return None
+
 
 _METRIC_QTY = rf"{_NUM}(?:\s*(?:-|–|to)\s*{_NUM})?\s*(?:ml|l|g|kg|cm|grams?|kilograms?|millilit(?:er|re)s?|lit(?:er|re)s?)\b"
 
@@ -75,7 +140,7 @@ def _round(value: float, unit: str) -> float:
     if unit == "°C":
         return round(value / 5) * 5
     step = 1 if value < 10 else 5 if value < 100 else 10
-    return round(value / step) * step
+    return math.floor(value / step + 0.5) * step  # half rounds up
 
 
 def _fmt(value: float) -> str:
@@ -105,10 +170,15 @@ def _convert_units(text: str) -> str:
                       flags=re.IGNORECASE)
 
         def one(m: re.Match) -> str:
-            values = [_value(m.group("a")) * factor]
+            unit_, factor_ = unit, factor
+            if unit == "ml" and factor == 240:  # cups: weigh solid ingredients
+                grams = _grams_per_cup(m.string[m.end():])
+                if grams:
+                    unit_, factor_ = "g", grams
+            values = [_value(m.group("a")) * factor_]
             if m.group("b"):
-                values.append(_value(m.group("b")) * factor)
-            return _amounts(values, unit)
+                values.append(_value(m.group("b")) * factor_)
+            return _amounts(values, unit_)
         text = re.sub(rf"{_RANGE}[\s-]*(?:{unit_re})", one, text, flags=re.IGNORECASE)
     return text
 

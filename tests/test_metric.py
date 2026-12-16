@@ -19,13 +19,27 @@ class ToMetricTest(unittest.TestCase):
 
     def test_volumes(self):
         self.check([
-            ("1 ½ cups basmati rice", "360 ml basmati rice"),
-            ("1 1/2 cups flour", "360 ml flour"),
-            ("¼ to ½ cup bell pepper", "60 to 120 ml bell pepper"),
+            ("1 cup milk", "240 ml milk"),
+            ("½ cup coconut milk", "120 ml coconut milk"),
+            ("1 cup mystery powder", "240 ml mystery powder"),
             ("Add 1-2 cups of water", "Add 240 to 480 ml of water"),
             ("7 cups water", "1.7 l water"),
             ("2 cups (480 ml) milk", "480 ml milk"),
             ("4 fl oz cream", "120 ml cream"),
+        ])
+
+    def test_cups_of_solids_become_grams(self):
+        self.check([
+            ("1 ½ cups basmati rice", "290 g basmati rice"),
+            ("1 1/2 cups flour", "190 g flour"),
+            ("¼ to ½ cup bell pepper", "40 to 75 g bell pepper"),
+            ("1 cup sugar (prefer organic)", "200 g sugar (prefer organic)"),
+            ("½ cup brown sugar", "110 g brown sugar"),
+            ("Add 2 cups of poha", "Add 200 g of poha"),
+            ("1 cup fresh grated coconut", "80 g fresh grated coconut"),
+            ("½ cup desiccated coconut", "45 g desiccated coconut"),
+            ("½ cup ghee", "110 g ghee"),
+            ("½ cup sour cream", "120 g sour cream"),
         ])
 
     def test_spoons_stay(self):
@@ -67,11 +81,12 @@ class ToMetricTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "r.md"
             path.write_text('---\ntitle: "Cake"\nservings: "1 9-inch cake"\n---\n\n'
-                            "## Ingredients\n\n- 1 cup sugar\n\n## Instructions\n\n1. Bake at 350°F.\n")
+                            "## Ingredients\n\n- 1 cup sugar\n- 1 cup water\n\n## Instructions\n\n1. Bake at 350°F.\n")
             self.assertTrue(convert_file(path))
             text = path.read_text()
             self.assertIn('servings: "1 23 cm cake"', text)
-            self.assertIn("- 240 ml sugar", text)
+            self.assertIn("- 200 g sugar", text)
+            self.assertIn("- 240 ml water", text)
             self.assertIn("1. Bake at 175 °C.", text)
             self.assertFalse(convert_file(path))  # already metric
 

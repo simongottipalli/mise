@@ -73,8 +73,10 @@ get tags in this order automatically, and you can change them afterwards.
 
 ## Metric measurements 📏
 
-Recipes are kept in metric. Cups become millilitres (1 cup = 240 ml), pounds and
-ounces become grams, inches become centimetres and °F becomes °C. Teaspoons,
+Recipes are kept in metric. Cups of solid ingredients (rice, flour, sugar, dal,
+chopped vegetables…) become grams, using the weight of a cup of that ingredient
+listed in `scripts/metric.py`. Liquids, and anything not on that list, become
+millilitres (1 cup = 240 ml). Pounds and ounces become grams, inches become centimetres and °F becomes °C. Teaspoons,
 tablespoons and pinches stay as they are. This happens on its own for recipes
 added from a link or with **Write a recipe**, and recipes typed straight into
 GitHub are converted the next time the site is published. Convert by hand with

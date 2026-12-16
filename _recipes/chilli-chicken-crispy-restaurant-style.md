@@ -36,7 +36,7 @@ Make the BEST Chilli Chicken at home with this easy time-tested recipe. Bite siz
 - 1½ tablespoons oil
 - 1 medium onion (thinly sliced or cubed)
 - 1 tablespoon garlic (fine chopped)
-- 60 to 120 ml bell pepper (capsicum) - cubed)
+- 40 to 75 g bell pepper (capsicum) - cubed)
 - 1 to 2 green chilies (slit and deseeded (optional)
 - 1 sprig spring onion (or scallions chopped (optional)
 - 1 to 3 tablespoon spring onion (greens to garnish)

@@ -15,11 +15,11 @@ Flattened rice cooked with onions, peanuts, curry leaves and spices: the classic
 
 ## Ingredients
 
-- 360 ml poha (beaten rice flakes, thick to medium flakes)
+- 150 g poha (beaten rice flakes, thick to medium flakes)
 - 1 medium onion (finely chopped)
 - 2 to 3 green chilies (slit or chopped)
 - 1 sprig curry leaves
-- 1 medium potato (optional) cubed to 1 cm (or 120 ml mix veggies)
+- 1 medium potato (optional) cubed to 1 cm (or 70 g mix veggies)
 - 1½ tablespoons oil
 - 3 to 4 tablespoons peanuts (or cashews)
 - ¾ teaspoon mustard seeds
