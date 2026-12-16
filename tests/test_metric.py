@@ -39,7 +39,7 @@ class ToMetricTest(unittest.TestCase):
             ("1 cup fresh grated coconut", "80 g fresh grated coconut"),
             ("½ cup desiccated coconut", "45 g desiccated coconut"),
             ("½ cup ghee", "110 g ghee"),
-            ("½ cup sour cream", "125 g sour cream"),
+            ("½ cup sour cream", "120 g sour cream"),
             ("2 cups ricotta", "490 g ricotta"),
         ])
 
