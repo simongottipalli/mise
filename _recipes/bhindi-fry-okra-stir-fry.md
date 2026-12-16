@@ -15,7 +15,7 @@ Bhindi fry is Indian style okra stir fry made with fresh okra, spices, nuts, see
 
 ## Ingredients
 
-- 500 grams (1.1 lb) okra (bhindi, ladies finger)
+- 500 grams okra (bhindi, ladies finger)
 - 2 tablespoons oil (or as needed)
 - ½ teaspoon cumin seeds (jeera)
 - 1 green chili (slit (skip if making for kids)
@@ -34,7 +34,7 @@ Bhindi fry is Indian style okra stir fry made with fresh okra, spices, nuts, see
 
 1. Choose okra or bhindi that are young and tender. Wash them well under running water.
 2. Drain them to a colander. Wipe off with a clean kitchen cloth or tissues.
-3. Cut off both the ends and discard. Chop them to half inch pieces. Set aside.
+3. Cut off both the ends and discard. Chop them to 1 cm pieces. Set aside.
 
 ### How to make Bhindi Fry
 

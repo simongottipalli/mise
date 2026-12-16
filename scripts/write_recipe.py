@@ -30,6 +30,7 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 from import_recipe import slugify
+from metric import to_metric
 from recipe_files import form_fields, get_field, set_field, split_front, yaml_value
 
 RECIPES = Path("_recipes")
@@ -58,7 +59,7 @@ def _list(value: str, numbered: bool) -> str:
         if line.endswith(":") and len(line) < 60:
             out += ["", f"### {line[:-1].strip()}", ""]
         else:
-            out.append(f"{'1.' if numbered else '-'} {line}")
+            out.append(f"{'1.' if numbered else '-'} {to_metric(line)}")
     return "\n".join(out).strip()
 
 
@@ -112,7 +113,7 @@ def write(body: str, today: dt.date) -> tuple[Path, str, bool, bool]:
         tag = _one_line(tag).lower().lstrip("#")
         if tag and tag not in tags:
             tags.append(tag)
-    for key, value in (("servings", _one_line(fields.get("servings", ""))[:60]),
+    for key, value in (("servings", to_metric(_one_line(fields.get("servings", "")))[:60]),
                        ("total_time", _one_line(fields.get("total time", ""))[:60]),
                        ("tags", tags[:MAX_TAGS])):
         text = set_field(text, key, yaml_value(value)) if value else _remove_field(text, key)
@@ -122,7 +123,7 @@ def write(body: str, today: dt.date) -> tuple[Path, str, bool, bool]:
     front, rest = split_front(text)
     _, old_sections = _sections(rest)
     new = {"Ingredients": ingredients, "Instructions": instructions,
-           "Notes": "\n".join(line.rstrip() for line in fields.get("notes", "").strip().splitlines())}
+           "Notes": "\n".join(to_metric(line.rstrip()) for line in fields.get("notes", "").strip().splitlines())}
     others = [(h, t) for h, t in old_sections if h not in SECTIONS]
     parts = []
     description = fields.get("description", "").strip()

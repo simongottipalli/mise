@@ -15,7 +15,7 @@ Make the BEST Chilli Chicken at home with this easy time-tested recipe. Bite siz
 
 ## Ingredients
 
-- 250 grams (½ lb.) boneless chicken (thighs, I prefer breast)
+- 250 grams boneless chicken (thighs, I prefer breast)
 - 1½ teaspoon red chilli sauce (sweet & spicy, less spicy kind)
 - 1½ teaspoon soya sauce (naturally brewed)
 - ¼ teaspoon ground black pepper (pepper powder)
@@ -24,7 +24,7 @@ Make the BEST Chilli Chicken at home with this easy time-tested recipe. Bite siz
 - 2 to 3 tablespoons cornstarch (organic white corn flour)
 - 1½ to 2 tablespoons all-purpose flour (preferably organic, optional)
 - 1 egg white (or 2 tbsps water (use only as needed, refer notes)
-- ¼ cup Oil (or more for deep frying)
+- 60 ml Oil (or more for deep frying)
 - 1 tablespoon soya sauce (naturally brewed)
 - 2 tablespoons red chilli sauce (adjust to taste, sweet & spicy)
 - 2 tablespoons tomato ketchup (adjust to taste, can vary depending on brand)
@@ -36,14 +36,14 @@ Make the BEST Chilli Chicken at home with this easy time-tested recipe. Bite siz
 - 1½ tablespoons oil
 - 1 medium onion (thinly sliced or cubed)
 - 1 tablespoon garlic (fine chopped)
-- ¼ to ½ cup bell pepper (capsicum) - cubed)
+- 60 to 120 ml bell pepper (capsicum) - cubed)
 - 1 to 2 green chilies (slit and deseeded (optional)
 - 1 sprig spring onion (or scallions chopped (optional)
 - 1 to 3 tablespoon spring onion (greens to garnish)
 
 ## Instructions
 
-1. Slice chicken to bite sized pieces, about 1 by ½ inch slices or cubes and add to a mixing bowl.
+1. Slice chicken to bite sized pieces, about 2.5 by 1 cm slices or cubes and add to a mixing bowl.
 2. Add soya sauce, red chilli sauce, black pepper, red chili powder (optional), salt, corn starch and all-purpose flour. (Quantities as mentioned under the section "To Fry the Chicken").
 3. Add the egg white or water only as needed to bind the flour with the chicken. If the mixture is dry add more egg white or sprinkle some water.
 4. Keep this aside until you prepare the ingredients & the sauce. You can also refrigerate overnight.
@@ -52,7 +52,7 @@ Make the BEST Chilli Chicken at home with this easy time-tested recipe. Bite siz
 
 ### Fry Chicken
 
-1. On a medium flame, heat oil (about 1 inch) in a pan to deep or shallow fry. The oil is hot enough to fry, when a small portion of batter dropped, sizzles and rises to the surface steadily without browning.
+1. On a medium flame, heat oil (about 2.5 cm) in a pan to deep or shallow fry. The oil is hot enough to fry, when a small portion of batter dropped, sizzles and rises to the surface steadily without browning.
 2. Add the chicken pieces one by one without crowding the pan.
 3. Fry on a medium high heat stirring often until crisp, golden and evenly cooked from inside. Do not overcook as it can dry out the chicken.
 4. When the chicken is cooked completely, bubbles in the oil will begin to reduce. Remove to a kitchen tissue or a wired rack.

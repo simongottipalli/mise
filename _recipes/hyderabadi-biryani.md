@@ -15,10 +15,10 @@ Easy hyderabadi biryani recipe made with basmati rice & chicken marinated in spi
 
 ## Ingredients
 
-- 1 ½ cups basmati rice (aged)
+- 360 ml basmati rice (aged)
 - ½ kg chicken (skinless, preferably bone-in thighs & drumsticks)
 - ¼ to ½ teaspoon biryani masala (garam masala for layering)
-- 1 large onions (or ⅓ cup fried onions store bought)
+- 1 large onions (or 80 ml fried onions store bought)
 - 4 tablespoons coriander leaves (cilantro ,finely chopped, 2 tbsps + 1 tbsp + 1 tbsp divided)
 - 4 tablespoons mint leaves (pudina, finely chopped, 2 tbsps + 1 tbsp + 1 tbsp divided)
 - 4 tablespoons oil (or ghee)
@@ -27,17 +27,17 @@ Easy hyderabadi biryani recipe made with basmati rice & chicken marinated in spi
 - 1¼ tablespoons ginger garlic paste
 - ¼ teaspoon turmeric
 - 1 to 2 green chilies (slit)
-- ⅔ cup yogurt (fresh curd, or 165 ml or ½ cup + 3 tbsp)
+- 165 ml yogurt (fresh curd)
 - 1 tablespoons lemon juice
 - 1 to 1 ½ teaspoon red chili powder (paprika, adjust to taste)
 - 1 to 1 ½ teaspoon biryani masala powder (or garam masala)
 - ¼ to ½ teaspoon green cardamom powder (or elaichi powder)
 - ¾ teaspoon salt (I used 1 ¼ tsp pink salt)
-- 7 cups water
+- 1.7 l water
 - 1 to 1¼ teaspoon salt (I used 1 ½ tsp pink salt)
 - 1 teaspoon oil
 - 1 bay leaf (tej patta)
-- 3 inch cinnamon (piece (dalchini)
+- 7.5 cm cinnamon piece (dalchini)
 - 6 cloves (laung)
 - 4 green cardamom (elaichi)
 - 1 star anise (biryani flower)
@@ -65,7 +65,7 @@ Easy hyderabadi biryani recipe made with basmati rice & chicken marinated in spi
 ### Cooking rice
 
 1. Wash rice till the water runs clear. Soak for 30 minutes. Drain & set aside.
-2. Heat 6 to 7 cups water in a pot. Add 1 tsp oil, whole spices & salt.
+2. Heat 1.4 to 1.7 l water in a pot. Add 1 tsp oil, whole spices & salt.
 3. Taste this. The water has to be slightly salty.
 4. Boil water rapidly for 5 mins to release the aroma of spices.
 5. Add rice & cook till it is ¾ or 75% done.
@@ -82,7 +82,7 @@ Easy hyderabadi biryani recipe made with basmati rice & chicken marinated in spi
 
 ### To bake Biryani in Oven
 
-1. Bake for 30 to 40 mins at 390F or 200C in a preheated oven. The timings will slightly vary depending on the depth of the casserole/pot used. Once done, if the chicken is too moist then bake for another 10 mins.
+1. Bake for 30 to 40 mins at 200 °C in a preheated oven. The timings will slightly vary depending on the depth of the casserole/pot used. Once done, if the chicken is too moist then bake for another 10 mins.
 
 ### To dum cook on stovetop
 

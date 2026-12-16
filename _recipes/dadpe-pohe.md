@@ -13,12 +13,12 @@ A no-cook poha: the flakes soften with fresh coconut, onion and lemon, then get 
 
 ### For the poha
 
-- 2 cups poha (beaten rice flakes)
-- ½ cup onion (finely chopped)
-- 1 cup fresh coconut (grated)
+- 480 ml poha (beaten rice flakes)
+- 120 ml onion (finely chopped)
+- 240 ml fresh coconut (grated)
 - ½ teaspoon salt
 - 1 teaspoon fine sugar
-- ¼ cup coriander leaves (finely chopped)
+- 60 ml coriander leaves (finely chopped)
 - 1 medium lemon (juiced)
 - 1 to 2 tablespoons coconut water or water (optional)
 
@@ -34,7 +34,7 @@ A no-cook poha: the flakes soften with fresh coconut, onion and lemon, then get 
 
 ## Instructions
 
-1. Add 2 cups of poha to a wide plate along with ½ cup fine chopped onions, 1 cup fresh grated coconut, ½ teaspoon salt, 1 teaspoon fine sugar and ¼ cup fine chopped coriander leaves.
+1. Add 480 ml of poha to a wide plate along with 120 ml fine chopped onions, 240 ml fresh grated coconut, ½ teaspoon salt, 1 teaspoon fine sugar and 60 ml fine chopped coriander leaves.
 2. Squeeze the juice out of 1 medium lemon and mix all of them with your hand. You may optionally add 1 to 2 tbsps of coconut water or plain water to soften them little more.
 3. Cover and set aside for 5 minutes until they soften. Onions and coconut will release some moisture and make the dadpe pohe soft.
 4. After 5 minutes, pour 1 tablespoon oil to a small tadka pan and heat it.
