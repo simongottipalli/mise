@@ -33,7 +33,7 @@ The Best Classic Shepherd's Pie - AKA Shepards Pie or Cottage Pie. Ground Beef (
 - 120 ml frozen corn kernels
 - 680 to 910 g russet potatoes (-about 2 large potatoes peeled and cut into 2.5 cm cubes)
 - 8 tablespoons unsalted butter (-1 stick)
-- 80 ml half & half
+- 40 ml whole milk and 40 ml single cream (or 80 ml whole milk; the original uses US half & half)
 - 1/2 teaspoon garlic powder
 - 1/2 teaspoon salt
 - 1/4 teaspoon ground black pepper
@@ -54,12 +54,12 @@ The Best Classic Shepherd's Pie - AKA Shepards Pie or Cottage Pie. Ground Beef (
 
 1. Place the potatoes in a large pot. Cover the potatoes with water. Bring the water to a boil. Reduce to a simmer. Cook until potatoes are fork tender, 10-15 minutes.
 2. Drain the potatoes in a colander. Return the potatoes to the hot pot. Let the potatoes rest in the hot pot for 1 minute to evaporate any remaining liquid.
-3. Add butter, half & half, garlic powder, salt, and pepper. Mash the potatoes and stir until all the ingredients are mixed together.
+3. Add butter, milk and cream, garlic powder, salt, and pepper. Mash the potatoes and stir until all the ingredients are mixed together.
 4. Add the parmesan cheese to the potatoes. Stir until well combined.
 
 ### Assemble the casserole.
 
-1. Pour the meat mixture into a 9x9 (or 7x11) inch baking dish. Spread it out into an even layer. Spoon the mashed potatoes on top of the meat. Carefully spread into an even layer.
+1. Pour the meat mixture into a 23 x 23 cm (or 18 x 28 cm) baking dish. Spread it out into an even layer. Spoon the mashed potatoes on top of the meat. Carefully spread into an even layer.
 2. If the baking dish looks very full, place it on a rimmed baking sheet so that the filling doesn’t bubble over into your oven. Bake uncovered for 25-30 minutes.** Cool for 15 minutes before serving.
 
 ## Notes
