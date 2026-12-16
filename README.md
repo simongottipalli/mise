@@ -71,6 +71,17 @@ the cuisine (`indian`, `italian`), the kind of dish (`pasta`, `curry`, `biryani`
 what's in it (`chicken`, `pork`, `beef`, `fish`) or `vegetarian`. Recipes added from a link
 get tags in this order automatically, and you can change them afterwards.
 
+## Metric measurements 📏
+
+Recipes are kept in metric. Cups of solid ingredients (rice, flour, sugar, dal,
+chopped vegetables…) become grams, using the weight of a cup of that ingredient
+listed in `scripts/metric.py`. Liquids, and anything not on that list, become
+millilitres (1 cup = 240 ml). Pounds and ounces become grams, inches become centimetres and °F becomes °C. Teaspoons,
+tablespoons and pinches stay as they are. This happens on its own for recipes
+added from a link or with **Write a recipe**, and recipes typed straight into
+GitHub are converted the next time the site is published. Convert by hand with
+`python3 scripts/metric.py _recipes/*.md`.
+
 ## Drafts: write a recipe a bit at a time ✎
 
 Tap **✎ Write a recipe yourself** at the bottom of the home page (or **No link?
@@ -188,6 +199,7 @@ The issue gets a comment explaining why and stays open. Common reasons:
 | `scripts/log_cook.py` | Records an "I made this" entry in the recipe file |
 | `scripts/localize_images.py` | Downloads any linked photos into the repo |
 | `scripts/find_photos.py` | Finds a freely licensed photo for hand-written recipes without one |
+| `scripts/metric.py` | Converts cups, pounds, inches and °F to metric |
 | `scripts/wishlist.py` | Adds a dish to the wishlist (`_wishlist/`) |
 | `scripts/write_recipe.py` | Saves a recipe typed into "Write a recipe", as a draft or finished |
 | `.github/workflows/import-recipe.yml` | Runs the import when an issue with a link is opened |

@@ -28,6 +28,7 @@ import urllib.request
 from html.parser import HTMLParser
 from pathlib import Path
 
+from metric import to_metric
 from recipe_files import get_field, save_image, set_field, yaml_value
 
 USER_AGENT = (
@@ -392,7 +393,7 @@ def to_markdown(recipe: dict, source_url: str, meta: dict, today: dt.date) -> tu
         "source": source_url,
         "author": name_of(recipe.get("author")),
         "image": first_image(recipe.get("image")) or meta.get("og:image", ""),
-        "servings": servings(recipe.get("recipeYield")),
+        "servings": to_metric(servings(recipe.get("recipeYield"))),
         "prep_time": duration(recipe.get("prepTime")),
         "cook_time": duration(recipe.get("cookTime")),
         "total_time": duration(recipe.get("totalTime")),
@@ -409,11 +410,12 @@ def to_markdown(recipe: dict, source_url: str, meta: dict, today: dt.date) -> tu
     header = "\n".join(lines)
 
     body: list[str] = []
-    description = clean(recipe.get("description"))
+    description = to_metric(clean(recipe.get("description")))
     if description:
         body += [description, ""]
 
-    ingredients = [tidy_brackets(clean(i)) for i in as_list(recipe.get("recipeIngredient") or recipe.get("ingredients"))]
+    # Measurements are converted to metric (teaspoons and tablespoons stay).
+    ingredients = [to_metric(tidy_brackets(clean(i))) for i in as_list(recipe.get("recipeIngredient") or recipe.get("ingredients"))]
     ingredients = [i for i in ingredients if i]
     body.append("## Ingredients")
     body.append("")
@@ -426,7 +428,7 @@ def to_markdown(recipe: dict, source_url: str, meta: dict, today: dt.date) -> tu
     for title_, steps in sections:
         if title_:
             body += [f"### {title_}", ""]
-        body += [f"{n}. {step}" for n, step in enumerate(steps, 1)]
+        body += [f"{n}. {to_metric(step)}" for n, step in enumerate(steps, 1)]
         body.append("")
     if not sections:
         body += ["See the original recipe for the steps.", ""]

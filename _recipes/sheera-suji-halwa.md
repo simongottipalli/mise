@@ -15,10 +15,10 @@ Suji Halwa is a delicious Indian pudding made with semolina, ghee, cardamoms and
 
 ## Ingredients
 
-- 1 cup suji (fine rava / semolina)
-- 1 cup sugar (prefer organic)
-- ½ cup ghee (can reduce to 6 tbsps)
-- 2½ cup water (or milk)
+- 170 g suji (fine rava / semolina)
+- 200 g sugar (prefer organic)
+- 110 g ghee (can reduce to 6 tbsps)
+- 600 ml water (or milk)
 - ½ teaspoon green cardamom powder (elaichi powder)
 - 15 cashew nuts (adjust as needed)
 - 15 raisins (adjust as needed)
@@ -27,7 +27,7 @@ Suji Halwa is a delicious Indian pudding made with semolina, ghee, cardamoms and
 
 ### Preparation
 
-1. Pour 2½ cups water to a pot & begin to heat it.
+1. Pour 600 ml water to a pot & begin to heat it.
 2. Meanwhile on another burner heat ghee in a pot. When the ghee turns hot, add cashews and fry until light golden.
 3. Then add the raisins and fry until they swell. Remove to a plate.
 4. Now add rava to the ghee and begin to fry on a medium heat stirring constantly.
