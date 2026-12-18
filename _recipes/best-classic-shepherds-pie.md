@@ -32,7 +32,7 @@ The Best Classic Shepherd's Pie - AKA Shepards Pie or Cottage Pie. Ground Beef (
 - 2 tablespoons all purpose flour
 - 2 tablespoons tomato paste
 - 240 ml beef broth
-- 130 g frozen mixed peas & carrots*
+- 130 g frozen mixed peas & carrots
 - 75 g frozen corn kernels
 - 680 to 910 g russet potatoes (-about 2 large potatoes peeled and cut into 2.5 cm cubes)
 - 8 tablespoons unsalted butter (-1 stick)
@@ -63,7 +63,7 @@ The Best Classic Shepherd's Pie - AKA Shepards Pie or Cottage Pie. Ground Beef (
 ### Assemble the casserole.
 
 1. Pour the meat mixture into a 23 x 23 cm (or 18 x 28 cm) baking dish. Spread it out into an even layer. Spoon the mashed potatoes on top of the meat. Carefully spread into an even layer.
-2. If the baking dish looks very full, place it on a rimmed baking sheet so that the filling doesn’t bubble over into your oven. Bake uncovered for 25-30 minutes.** Cool for 15 minutes before serving.
+2. If the baking dish looks very full, place it on a rimmed baking sheet so that the filling doesn’t bubble over into your oven. Bake uncovered for 25-30 minutes. Cool for 15 minutes before serving.
 
 ## Notes
 
