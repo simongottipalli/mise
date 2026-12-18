@@ -10,6 +10,9 @@ tags: ["main", "american", "beef", "lamb"]
 added: 2026-12-16
 tried: false  # change to true once you've made it and liked it
 added_by: "Simon"
+last_made: 2026-12-17
+last_made_by: "Simon"
+times_made: 1
 ---
 
 The Best Classic Shepherd's Pie - AKA Shepards Pie or Cottage Pie. Ground Beef (or lamb) with vegetables in a rich gravy, topped with cheesy mashed potatoes and baked.
