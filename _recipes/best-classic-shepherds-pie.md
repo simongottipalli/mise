@@ -8,7 +8,7 @@ cook_time: "50 min"
 total_time: "1 h 10 min"
 tags: ["main", "american", "beef", "lamb"]
 added: 2026-12-16
-tried: false  # change to true once you've made it and liked it
+tried: true
 added_by: "Simon"
 last_made: 2026-12-17
 last_made_by: "Simon"
