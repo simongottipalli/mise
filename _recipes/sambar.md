@@ -9,6 +9,11 @@ tried: true
 last_made: 2026-12-09
 last_made_by: "Simon"
 times_made: 1
+image: "/assets/images/recipes/sambar.jpg"
+image_credit: "Sutapa Pal"
+image_license: "CC BY-SA 4.0"
+image_license_url: "https://creativecommons.org/licenses/by-sa/4.0"
+image_source: "https://commons.wikimedia.org/wiki/File:Idli_Sambar-Noida-UP-SP004.jpg"
 ---
 
 Sambar is very popular South Indian side - goes great with rice, dosa, idli, etc.
