@@ -7,8 +7,11 @@ prep_time: "10 min"
 cook_time: "6 min"
 tags: ["side", "french", "chicken", "fish"]
 added: 2026-12-21
-tried: false  # change to true once you've made it and liked it
+tried: true
 added_by: "Simon"
+last_made: 2026-12-21
+last_made_by: "Simon"
+times_made: 1
 ---
 
 Basic recipes will call for just boiling peas then pureeing. The fine dining restaurant way is to saute garlic and eschalots in butter before adding peas and stock to simmer until soft, blitzing into a puree then pressing through a colander to make it silky smooth. It tastes luxurious!Wonderful side dish with any protein - meats, roasts, fish, prawns/shrimp - for both the splash of colour and the dual purpose it serves as a side dish as well as a semi-sauce. Nice change from the usual mash!
