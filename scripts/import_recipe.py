@@ -210,6 +210,57 @@ class _JsonLdCollector(HTMLParser):
             self._buffer.append(data)
 
 
+class _IngredientGroupCollector(HTMLParser):
+    """Ingredient headings ("For the marinade") from WP Recipe Maker recipe cards.
+
+    schema.org's recipeIngredient is one flat list, so the headings are only in
+    the visible page. Each card becomes a list of [heading, ingredient count].
+    """
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.cards: list[list[list]] = []
+        self._name_tag = ""
+
+    def handle_starttag(self, tag, attrs):
+        classes = (dict(attrs).get("class") or "").split()
+        if "wprm-recipe-ingredients-container" in classes:
+            self.cards.append([])
+        elif not self.cards:
+            return
+        elif "wprm-recipe-ingredient-group" in classes:
+            self.cards[-1].append(["", 0])
+        elif not self.cards[-1]:
+            return
+        elif "wprm-recipe-ingredient-group-name" in classes:
+            self._name_tag = tag
+        elif tag == "li" and "wprm-recipe-ingredient" in classes:
+            self.cards[-1][-1][1] += 1
+
+    def handle_endtag(self, tag):
+        if tag == self._name_tag:
+            self._name_tag = ""
+
+    def handle_data(self, data):
+        if self._name_tag:
+            self.cards[-1][-1][0] += data
+
+
+def ingredient_groups(page_html: str, total: int) -> list[tuple[str, int]]:
+    """[(heading, number of ingredients)], or [] if the page has no headings.
+
+    Only a card with exactly as many ingredients as the recipe data is used,
+    so an ingredient can't end up under the wrong heading.
+    """
+    collector = _IngredientGroupCollector()
+    collector.feed(page_html)
+    for card in collector.cards:
+        groups = [(clean(name).rstrip(": "), count) for name, count in card if count]
+        if sum(count for _, count in groups) == total and any(name for name, _ in groups):
+            return groups
+    return []
+
+
 def _is_recipe(node: dict) -> bool:
     kind = node.get("@type")
     kinds = kind if isinstance(kind, list) else [kind]
@@ -242,6 +293,8 @@ def find_recipe(page_html: str) -> tuple[dict, dict]:
                 continue
         for node in _walk(data):
             if _is_recipe(node):
+                total = len(as_list(node.get("recipeIngredient") or node.get("ingredients")))
+                node["ingredientGroups"] = ingredient_groups(page_html, total)
                 return node, collector.meta
     raise RecipeError(
         "This page doesn't include recipe data that I can read "
@@ -516,11 +569,15 @@ def to_markdown(recipe: dict, source_url: str, meta: dict, today: dt.date) -> tu
 
     # Measurements are converted to metric (teaspoons and tablespoons stay).
     ingredients = [to_metric(tidy_brackets(clean(i))) for i in as_list(recipe.get("recipeIngredient") or recipe.get("ingredients"))]
-    ingredients = [i for i in ingredients if i]
-    body.append("## Ingredients")
-    body.append("")
-    body += [f"- {i}" for i in ingredients] or ["- (none listed)"]
-    body.append("")
+    body += ["## Ingredients", ""]
+    if not any(ingredients):
+        body += ["- (none listed)", ""]
+    start = 0
+    for heading, count in recipe.get("ingredientGroups") or [("", len(ingredients))]:
+        items = [f"- {i}" for i in ingredients[start:start + count] if i]
+        start += count
+        if items:
+            body += ([f"### {heading}", ""] if heading else []) + items + [""]
 
     body.append("## Instructions")
     body.append("")

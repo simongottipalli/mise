@@ -15,6 +15,8 @@ Easy hyderabadi biryani recipe made with basmati rice & chicken marinated in spi
 
 ## Ingredients
 
+### Rice, chicken & layering
+
 - 290 g basmati rice (aged)
 - ½ kg chicken (skinless, preferably bone-in thighs & drumsticks)
 - ¼ to ½ teaspoon biryani masala (garam masala for layering)
@@ -24,6 +26,9 @@ Easy hyderabadi biryani recipe made with basmati rice & chicken marinated in spi
 - 4 tablespoons oil (or ghee)
 - 2 tablespoons ghee (clarified butter)
 - ¼ teaspoon saffron strands (kesar, soaked in 3 tbsps hot milk)
+
+### For the marinade
+
 - 1¼ tablespoons ginger garlic paste
 - ¼ teaspoon turmeric
 - 1 to 2 green chilies (slit)
@@ -33,6 +38,9 @@ Easy hyderabadi biryani recipe made with basmati rice & chicken marinated in spi
 - 1 to 1 ½ teaspoon biryani masala powder (or garam masala)
 - ¼ to ½ teaspoon green cardamom powder (or elaichi powder)
 - ¾ teaspoon salt (I used 1 ¼ tsp pink salt)
+
+### For cooking the rice
+
 - 1.7 l water
 - 1 to 1¼ teaspoon salt (I used 1 ½ tsp pink salt)
 - 1 teaspoon oil

@@ -56,6 +56,10 @@ last_made: 2026-11-29
 
 Only `title` is required. Leave out any line you don't need.
 
+To split ingredients or steps into sections, put a heading like `### For the marinade`
+above each group. Imported recipes get the ingredient headings from the original page
+when it uses the WP Recipe Maker recipe card (many food blogs do).
+
 **No photo?** If a recipe you wrote yourself has no `image`, the site looks for a
 photo of the dish on [Wikimedia Commons](https://commons.wikimedia.org) the next
 time it's published, saves it in the repo, and shows who took it and its licence

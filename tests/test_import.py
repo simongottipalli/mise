@@ -41,6 +41,15 @@ class ConverterTests(unittest.TestCase):
         self.assertIn('total_time: "2 h 30 min"', md)
         self.assertIn('servings: "16"', md)
 
+    def test_ingredient_groups(self):
+        md = convert("ingredient_groups.html")
+        self.assertIn("## Ingredients\n\n- 500 g chicken\n\n### For marinade & spice\n\n- 1 tsp salt\n"
+                      "- 250 g yogurt\n\n### Rice\n\n- 190 g basmati rice\n\n## Instructions", md)
+
+    def test_ingredient_groups_ignored_when_counts_differ(self):
+        page = (FIXTURES / "ingredient_groups.html").read_text(encoding="utf-8")
+        self.assertEqual(ir.ingredient_groups(page, 5), [])
+
     def test_no_recipe(self):
         with tempfile.TemporaryDirectory() as tmp:
             code = ir.main(["--html", str(FIXTURES / "no_recipe.html"), "--out", tmp])
