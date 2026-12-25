@@ -8,7 +8,10 @@ cook_time: "1 h"
 total_time: "3 h"
 tags: ["main", "indian", "chicken", "biryani"]
 added: 2026-12-03
-tried: false  # change to true once you've made it and liked it
+tried: true
+last_made: 2026-12-25
+last_made_by: "Simon"
+times_made: 1
 ---
 
 Easy hyderabadi biryani recipe made with basmati rice & chicken marinated in spices. This hyderabadi biryani recipe will give you the best biriyani that's flavorful & delicious.
