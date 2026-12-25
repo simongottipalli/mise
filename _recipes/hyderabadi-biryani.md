@@ -26,6 +26,7 @@ Easy hyderabadi biryani recipe made with basmati rice & chicken marinated in spi
 - 4 tablespoons oil (or ghee)
 - 2 tablespoons ghee (clarified butter)
 - ¼ teaspoon saffron strands (kesar, soaked in 3 tbsps hot milk)
+- 1 handful cashews (for the top)
 
 ### For the marinade
 
@@ -85,17 +86,17 @@ Easy hyderabadi biryani recipe made with basmati rice & chicken marinated in spi
 1. While the rice cooks, transfer marinated chicken to a heavy bottom casserole or non-stick pan.
 2. Add oil, ½ of the fried onions, mint & coriander leaves. Mix & spread chicken in a single even layer.
 3. Layer the cooked rice evenly, sprinkle fried onions, mint & coriander leaves over the chicken.
-4. Sprinkle ¼ tsp masala powder. Pour the saffron milk all over & then ghee.
+4. Sprinkle ¼ tsp masala powder. Pour the saffron milk all over, scatter the cashews on top & then add the ghee.
 5. Cover the pot with a foil to trap the steam or dum. Then cover with a tight & heavy lid.
 
 ### To bake Biryani in Oven
 
 1. Bake for 30 to 40 mins at 200 °C in a preheated oven. The timings will slightly vary depending on the depth of the casserole/pot used. Once done, if the chicken is too moist then bake for another 10 mins.
 
-### To dum cook on stovetop
+### To cook on the cooktop
 
-1. Place this over a thick hot griddle or tawa. Set the flame to medium high such that the flame reaches all over the diameter of the casserole. Cook this way for exactly 20 mins.
-2. Reduce the flame to lowest. Cook for exactly 15 mins. Off the flame. Rest for 20 to 30 mins.
+1. Place the covered casserole on the cooktop. Cook at medium heat (4 to 5 on a scale of 10) for 20 mins.
+2. Reduce to low-medium heat (2 to 3 on a scale of 10). Cook for another 15 to 20 mins. Turn off the heat. Rest for 20 to 30 mins.
 3. Garnish hyderabadi biryani with fresh chopped coriander leaves & serve with raita.
 
 ## Notes
